@@ -42,8 +42,21 @@ validation-chosen threshold collapses to a handful of alerts (only 44 validation
 those rows reflect threshold instability, not model quality. A fixed alert budget is a more robust policy at high review cost.
 Dropping exact duplicates barely changes results (PR-AUC 0.793 -> 0.792), so duplicates are not driving the numbers.
 
+## Evasion test (`scripts/evasion.py`)
+Threat model: a fraudster shrinks transaction Amount (x0.5 ... x0.02) on test frauds. Amount is the only feature an attacker plausibly
+controls; V1..V28 are anonymised PCA outputs, so attacking them would be unrealistic here. XGBoost, 5-seed mean, recall @0.5% alert budget:
+| Variant | x1.0 | x0.25 | x0.02 |
+|---|---|---|---|
+| Baseline | 0.837 | 0.840 | 0.835 |
+| No Amount feature | 0.831 | 0.831 | 0.831 |
+| Adversarial training (scaled copies of train frauds) | 0.826 | 0.838 | 0.864 |
+
+Reading: shrinking Amount does NOT evade the model, because detection relies on the V features, not Amount. The no-Amount variant is as good as
+baseline, so Amount contributes little. Adversarial-training differences (about 0.03) are within seed/sample noise (115 test frauds), so no benefit is
+established. Limitation: this is a weak, single-feature attack; a realistic evasion study needs raw features (merchant, device, velocity), which this dataset lacks.
+
 ## Planned
-Drift monitoring across time blocks, an evasion test (fraudster lowers amounts), dashboard, short write-up.
+Drift monitoring across time blocks, dashboard, short write-up.
 
 ## Reproduce
     pip install -r requirements.txt
@@ -51,3 +64,4 @@ Drift monitoring across time blocks, an evasion test (fraudster lowers amounts),
     python scripts/prepare_data.py
     python scripts/baselines.py
     python scripts/cost_and_dedup.py
+    python scripts/evasion.py
