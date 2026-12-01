@@ -1,0 +1,2 @@
+# present in pod image: numpy, pandas, scikit-learn, xgboost, scipy, matplotlib
+duckdb

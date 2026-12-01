@@ -1,0 +1,38 @@
+# Cost-aware payment-fraud detection and monitoring (work in progress)
+
+Goal: a data-scientist portfolio project on card-payment fraud: leakage-aware evaluation, business-cost metrics,
+drift monitoring and an adversarial (evasion) test, delivered with an analyst-style dashboard.
+
+## Data
+ULB credit-card fraud data via OpenML (id 1597): 284,807 transactions over 48 h, 492 frauds (0.173%).
+Features: `Time`, `Amount`, anonymised PCA components `V1..V28`, label `Class`.
+Limits: no merchant/channel/customer IDs (analyst segmentation is limited), PCA features are not interpretable,
+only 48 h of history (limited drift), 1,081 exact duplicate rows (19 frauds). Raw data is gitignored; download link in `scripts/`.
+
+## Evaluation design
+- Time-ordered split: train 0-28 h (333 frauds), validation 28-36 h (44), test 36-48 h (115).
+- Threshold chosen on validation only. Metrics: PR-AUC, recall at 0.5% / 1% alert budget, amount-weighted recall,
+  net savings = fraud amount stopped - review cost x alerts. Review cost (10) is an ASSUMPTION, not data.
+- 95% bootstrap CIs on PR-AUC.
+
+## Baseline results (test period; XGBoost/IsolationForest averaged over 5 seeds)
+| Model | PR-AUC | Recall @0.5% alerts | Amount-weighted recall @0.5% |
+|---|---|---|---|
+| Logistic regression | 0.734 [0.64, 0.82] | 0.84 | 0.79 |
+| XGBoost | 0.793 (seed 0: 0.789 [0.71, 0.86]) | 0.84 | 0.79 |
+| Isolation Forest (unsupervised) | 0.035 [0.03, 0.05] | 0.18 | 0.23 |
+| XGBoost, random split (control) | 0.849 | 0.88 | 0.76 |
+
+Reading: supervised models are far better than the unsupervised anomaly baseline. XGBoost vs logistic regression
+and temporal vs random split differ by amounts comparable to the CI width (115 test frauds), so those differences are
+suggestive, not established.
+
+## Planned
+Drift monitoring across time blocks, an evasion test (fraudster lowers amounts), review-cost sensitivity,
+duplicate/leakage ablation, dashboard, short write-up.
+
+## Reproduce
+    pip install -r requirements.txt
+    curl -L -o data/raw/creditcard.arff https://www.openml.org/data/v1/download/1673544/creditcard.arff
+    python scripts/prepare_data.py
+    python scripts/baselines.py
