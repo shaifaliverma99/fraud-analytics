@@ -72,6 +72,19 @@ Caveats: (1) 48 h is only two daily cycles, so time-of-day effects and true drif
 training window). (2) Almost every feature has KS p<1e-3 in every block; with 10^4-10^5 rows per block KS flags tiny shifts, so PSI magnitude is the more useful signal.
 (3) Per-block PR-AUC rests on 27-63 frauds and is noisy. A drift alert would be a trigger to investigate or retrain, not proof of degradation.
 
+## Confusion matrix, precision and F1 (`scripts/confusion.py`)
+Test period: 92,576 transactions, 115 frauds. XGBoost is the 5-seed mean. Two operating points: the threshold tuned on validation for net savings (review cost 10), and a fixed top-0.5% alert budget.
+| Model | Operating point | TP | FP | FN | TN | Precision | Recall | F1 |
+|---|---|---|---|---|---|---|---|---|
+| LogReg | val-tuned (cost 10) | 74 | 8 | 41 | 92,453 | 0.90 | 0.64 | 0.75 |
+| XGBoost | val-tuned (cost 10) | 83 | 7 | 32 | 92,454 | 0.92 | 0.72 | 0.81 |
+| LogReg | top 0.5% budget | 97 | 366 | 18 | 92,095 | 0.21 | 0.84 | 0.34 |
+| XGBoost | top 0.5% budget | 96 | 367 | 19 | 92,094 | 0.21 | 0.84 | 0.33 |
+
+Reading: the two operating points trade precision for recall. The cost-tuned threshold raises few, mostly correct alerts (precision ~0.9, recall 0.64-0.72); the 0.5% budget catches ~84% of frauds but at ~21% precision.
+Accuracy is 0.996-1.000 in all rows and is uninformative: predicting "no fraud" everywhere scores 0.9988. The XGBoost-vs-logistic-regression gap in F1 at the tuned threshold (0.81 vs 0.75) rests on 115 frauds
+and a threshold chosen on 44 validation frauds, so treat it as suggestive.
+
 ## Planned
 Short write-up.
 
@@ -83,4 +96,5 @@ Short write-up.
     python scripts/cost_and_dedup.py
     python scripts/evasion.py
     python scripts/drift.py
+    python scripts/confusion.py
     python scripts/build_dashboard.py   # writes dashboard/index.html (self-contained)

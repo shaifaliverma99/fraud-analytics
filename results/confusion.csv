@@ -1,0 +1,5 @@
+model,operating_point,TP,FP,FN,TN,precision,recall,F1,accuracy
+logreg,top 0.5% budget,97.0,366.0,18.0,92095.0,0.2095,0.8435,0.3356,0.9959
+logreg,val-tuned threshold (cost 10),74.0,8.0,41.0,92453.0,0.9024,0.6435,0.7513,0.9995
+xgb,top 0.5% budget,96.2,366.8,18.8,92094.2,0.2078,0.8365,0.3329,0.9958
+xgb,val-tuned threshold (cost 10),83.0,7.0,32.0,92454.0,0.9226,0.7217,0.8097,0.9996
