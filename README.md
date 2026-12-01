@@ -27,12 +27,27 @@ Reading: supervised models are far better than the unsupervised anomaly baseline
 and temporal vs random split differ by amounts comparable to the CI width (115 test frauds), so those differences are
 suggestive, not established.
 
+## Review-cost sensitivity and duplicate ablation (`scripts/cost_and_dedup.py`)
+Threshold re-tuned on validation for each review cost, evaluated on test (total test fraud amount = 16,413).
+| Review cost | LogReg net savings (alerts) | XGBoost net savings (alerts, 5-seed mean) |
+|---|---|---|
+| 5 | 11,041 (99) | 11,193 (96) |
+| 10 | 10,247 (82) | 10,275 (90) |
+| 25 | 9,017 (82) | 8,925 (90) |
+| 50 | 1,210 (54) | 1,466 (10) |
+| 100 | -397 (4) | 395 (1) |
+
+Reading: up to cost ~25 both models save most of the fraud amount, and the choice of model matters little. At cost >= 50 the
+validation-chosen threshold collapses to a handful of alerts (only 44 validation frauds, so the net-savings curve is noisy);
+those rows reflect threshold instability, not model quality. A fixed alert budget is a more robust policy at high review cost.
+Dropping exact duplicates barely changes results (PR-AUC 0.793 -> 0.792), so duplicates are not driving the numbers.
+
 ## Planned
-Drift monitoring across time blocks, an evasion test (fraudster lowers amounts), review-cost sensitivity,
-duplicate/leakage ablation, dashboard, short write-up.
+Drift monitoring across time blocks, an evasion test (fraudster lowers amounts), dashboard, short write-up.
 
 ## Reproduce
     pip install -r requirements.txt
     curl -L -o data/raw/creditcard.arff https://www.openml.org/data/v1/download/1673544/creditcard.arff
     python scripts/prepare_data.py
     python scripts/baselines.py
+    python scripts/cost_and_dedup.py
