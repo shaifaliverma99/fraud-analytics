@@ -8,17 +8,38 @@ simple model, or no model. The question is not "which classifier is best" but "h
 should we trust that estimate?" Success is defined in advance as net savings (fraud amount stopped minus review cost x alerts) on a later time period
 than the one used for training and threshold choice. The review cost (10 per alert) is an **assumption**, not data.
 
-## 2. Data and its limits
+## 2. Related work
+*Statements below are based on the papers' abstracts and bibliographic records; verify against the full texts before citing specific findings.*
+
+- **Realistic evaluation and drift.** Dal Pozzolo et al. [1] formalise card-fraud detection under operating conditions that include class imbalance, concept drift and
+  verification latency, and propose training separate classifiers on feedback and on delayed supervised samples, then aggregating them. They use a proprietary dataset of
+  more than 75 million transactions. This project borrows the concern (time-ordered evaluation, drift checks) but not the method: it uses a public 48-hour dataset and
+  does not model delayed labels, so it cannot reproduce or test the claims of [1].
+- **Cost-sensitive evaluation.** Bahnsen et al. [2] argue that the cost of a missed fraud differs by transaction and build this into a cost-based decision-tree algorithm.
+  This motivates the amount-weighted recall and net-savings metrics used here. This project does not implement example-dependent cost-sensitive training; costs enter only
+  at threshold selection and evaluation.
+- **Imbalance and probability calibration.** Dal Pozzolo et al. [3] show that undersampling shifts a classifier's posterior probabilities, hurting calibration while leaving
+  ranking largely intact. This project uses class weighting (`scale_pos_weight`) rather than undersampling and does not evaluate calibration (listed as future work); the
+  relevance of [3] to that choice is an inference, not something tested here.
+- **Dataset citation.** [3] is sometimes cited for the ULB data, but this could not be confirmed from the sources checked; use the citation requested on the dataset's own
+  OpenML/ULB page.
+
+### References
+1. A. Dal Pozzolo, G. Boracchi, O. Caelen, C. Alippi, G. Bontempi, "Credit Card Fraud Detection: A Realistic Modeling and a Novel Learning Strategy," *IEEE Trans. Neural Netw. Learn. Syst.*, vol. 29, no. 8, pp. 3784-3797, 2018. DOI 10.1109/TNNLS.2017.2736643.
+2. A. C. Bahnsen, D. Aouada, B. Ottersten, "Example-Dependent Cost-Sensitive Decision Trees," *Expert Systems with Applications*, vol. 42, no. 19, pp. 6609-6619, 2015.
+3. A. Dal Pozzolo, O. Caelen, R. A. Johnson, G. Bontempi, "Calibrating Probability with Undersampling for Unbalanced Classification," *IEEE Symposium Series on Computational Intelligence (SSCI)*, 2015.
+
+## 3. Data and its limits
 ULB credit-card data via OpenML (id 1597): 284,807 transactions over 48 hours, 492 frauds (0.173%). Features are `Time`, `Amount` and 28 anonymised PCA
 components. Limits: no merchant, channel or customer IDs, so segment-level analysis is not possible; PCA features are not interpretable; only 48 hours, so
 drift cannot be separated from time-of-day effects; 1,081 exact duplicate rows (19 frauds).
 
-## 3. Evaluation design
+## 4. Evaluation design
 Time-ordered split: train 0-28 h (333 frauds), validation 28-36 h (44), test 36-48 h (115). Thresholds are chosen on validation only. Metrics: PR-AUC,
 recall at 0.5% and 1% alert budgets, amount-weighted recall, net savings. PR-AUC has 95% bootstrap CIs. XGBoost and Isolation Forest use 5 seeds.
 A random-split control quantifies how optimistic non-temporal evaluation is.
 
-## 4. Results
+## 5. Results
 **Baselines (test).** Logistic regression PR-AUC 0.734 [0.64, 0.82]; XGBoost 0.793 (seed 0: 0.789 [0.71, 0.86]); Isolation Forest 0.035; XGBoost under a random
 split 0.849. Recall at a 0.5% alert budget is about 0.84 for both supervised models. Supervised models clearly beat the unsupervised baseline. XGBoost vs
 logistic regression, and temporal vs random split, differ by about the CI width with only 115 test frauds: **suggestive, not established**.
@@ -37,7 +58,7 @@ shows a gain of about 0.03 that is within noise. This is a weak single-feature a
 0.72-0.82. The overnight 0-6 h block also shows PSI 1.36, so part of this is plausibly a daily cycle. KS tests flag nearly every feature at these sample sizes and
 are not informative here. A drift alert should trigger investigation, not be read as proven degradation.
 
-## 5. Failure analysis and threats to validity
+## 6. Failure analysis and threats to validity
 - Test set of 115 frauds: all model comparisons have wide uncertainty.
 - Threshold selection on 44 validation frauds is unstable at high review cost.
 - Review cost is assumed; conclusions about savings are conditional on it.
@@ -46,7 +67,7 @@ are not informative here. A drift alert should trigger investigation, not be rea
 - Evasion test limited to Amount; realistic attacks (merchant, device, velocity) are untestable with this data.
 - Not examined: calibration, label delay (fraud is often confirmed days later), and hyperparameter tuning beyond one fixed configuration.
 
-## 6. Conclusion
+## 7. Conclusion
 On this dataset a supervised model with a time-ordered evaluation stops most fraud amount at a small review budget, and a simple logistic regression is
 statistically close to XGBoost. The more defensible contributions are the evaluation design, the cost-sensitivity and threshold-instability finding, and the explicit limits,
 not a claim that XGBoost is better. Next steps: label-delay simulation, calibration, a fixed-budget policy comparison, and a longer-horizon dataset.
