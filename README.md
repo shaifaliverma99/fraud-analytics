@@ -128,7 +128,7 @@ Limits: 48 h of public PCA-anonymised data, 115 test frauds, drift seen after ~2
 Short write-up.
 
 ## Reproduce
-    pip install -r requirements.txt
+    pip install -r requirements.txt   # pinned to the versions the results were produced with (Python 3.12)
     curl -L -o data/raw/creditcard.arff https://www.openml.org/data/v1/download/1673544/creditcard.arff
     python scripts/prepare_data.py
     python scripts/baselines.py

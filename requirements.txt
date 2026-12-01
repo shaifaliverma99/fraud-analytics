@@ -1,2 +1,6 @@
-# present in pod image: numpy, pandas, scikit-learn, xgboost, scipy, matplotlib
-duckdb
+# Versions the committed results were produced and reproduced with (Python 3.12.3).
+numpy==1.26.4
+pandas==2.2.3
+scipy==1.15.2
+scikit-learn==1.6.1
+xgboost==2.1.3
