@@ -85,6 +85,33 @@ Reading: the two operating points trade precision for recall. The cost-tuned thr
 Accuracy is 0.996-1.000 in all rows and is uninformative: predicting "no fraud" everywhere scores 0.9988. The XGBoost-vs-logistic-regression gap in F1 at the tuned threshold (0.81 vs 0.75) rests on 115 frauds
 and a threshold chosen on 44 validation frauds, so treat it as suggestive.
 
+## Addressing listed weaknesses (`scripts/weaknesses.py`)
+**A. Hyperparameter tuning.** Random search, 25 configs, selected on validation PR-AUC only. Validation PR-AUC ranged 0.698-0.818 (default 0.807, best 0.818).
+Test (5 seeds): default PR-AUC 0.793 / recall@0.5% 0.837; tuned 0.799 / 0.835. The +0.006 is far inside the CI width (~0.15) and was selected on 44 validation frauds, so tuning gives **no established gain**.
+
+**B. Calibration (test, seed 0).** Test fraud prevalence is 0.00124; a constant prediction of the prevalence would give Brier ~0.00124.
+| Model | Calibration | Brier | Mean predicted prob |
+|---|---|---|---|
+| XGBoost scale_pos_weight=20 | raw | 0.00052 | 0.00203 |
+| | Platt (fit on validation) | 0.00040 | 0.00104 |
+| | isotonic (fit on validation) | 0.00040 | 0.00103 |
+| XGBoost unweighted | raw | 0.00045 | 0.00147 |
+| | Platt | 0.00042 | 0.00104 |
+
+Reading: class weighting inflates predicted probabilities (mean 0.0020 vs prevalence 0.0012), so raw scores are not probabilities; the cost-based threshold rule that treats them as probabilities needs
+recalibration. Platt scaling fixes the mean and lowers Brier without changing ranking (PR-AUC unchanged); isotonic lowered PR-AUC (0.789 -> 0.758) through ties, so prefer Platt here. Single seed, 44 validation frauds: indicative only.
+
+**C. Simulated label delay.** Labels usable only if older than the delay before the test window (36 h); fixed top-0.5% budget so no threshold needs labels; 5 seeds.
+| Delay (h) | Training window | Train frauds | PR-AUC | Recall @0.5% |
+|---|---|---|---|---|
+| 0 | 0-36 h | 377 | 0.798 | 0.837 |
+| 6 | 0-30 h | 350 | 0.791 | 0.840 |
+| 12 | 0-24 h | 281 | 0.789 | 0.824 |
+| 24 | 0-12 h | 146 | 0.740 | 0.817 |
+
+Reading: performance is stable for delays up to ~12 h and degrades at 24 h (PR-AUC 0.74). Limitations: this only shortens the training window; it does not model the paper's feedback/delayed-sample split or alert-feedback
+selection bias, and real verification delays are days, longer than this 48 h dataset can represent.
+
 ## Planned
 Short write-up.
 
@@ -97,4 +124,5 @@ Short write-up.
     python scripts/evasion.py
     python scripts/drift.py
     python scripts/confusion.py
+    python scripts/weaknesses.py
     python scripts/build_dashboard.py   # writes dashboard/index.html (self-contained)

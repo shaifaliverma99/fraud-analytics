@@ -73,6 +73,10 @@ shows a gain of about 0.03 that is within noise. This is a weak single-feature a
 0.72-0.82. The overnight 0-6 h block also shows PSI 1.36, so part of this is plausibly a daily cycle. KS tests flag nearly every feature at these sample sizes and
 are not informative here. A drift alert should trigger investigation, not be read as proven degradation.
 
+**Tuning, calibration and label delay.** A 25-config random search selected on validation PR-AUC gave test PR-AUC 0.799 vs 0.793 for the default configuration: no established gain (CI width about 0.15; selection on 44 frauds).
+Class weighting inflates probabilities (mean predicted 0.0020 vs prevalence 0.0012); Platt scaling on validation lowers Brier from 0.00052 to 0.00040 without changing ranking, whereas isotonic regression reduced PR-AUC through ties.
+With labels delayed relative to the test window, PR-AUC is stable up to a 12 h delay (0.789) and falls to 0.740 at 24 h. This simulation only shortens the training window and does not implement the feedback/delayed split of [1].
+
 ## 6. Failure analysis and threats to validity
 - Test set of 115 frauds: all model comparisons have wide uncertainty.
 - Threshold selection on 44 validation frauds is unstable at high review cost.
@@ -80,7 +84,7 @@ are not informative here. A drift alert should trigger investigation, not be rea
 - Two daily cycles only: drift versus seasonality is unresolved.
 - Anonymised features: no explanation of why transactions are flagged, no segment or fairness analysis.
 - Evasion test limited to Amount; realistic attacks (merchant, device, velocity) are untestable with this data.
-- Not examined: calibration, label delay (fraud is often confirmed days later), and hyperparameter tuning beyond one fixed configuration.
+- Tuning, calibration and label delay were examined only in limited form (see Results); calibration and tuning rest on 44 validation frauds, and the label-delay simulation is simplified and short relative to real verification delays.
 
 ## 7. Conclusion
 On this dataset a supervised model with a time-ordered evaluation stops most fraud amount at a small review budget, and a simple logistic regression is
