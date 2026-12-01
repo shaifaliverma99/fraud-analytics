@@ -1,4 +1,4 @@
-# Cost-aware payment-fraud detection and monitoring (work in progress)
+# Cost-aware payment-fraud detection and monitoring
 
 Goal: a data-scientist portfolio project on card-payment fraud: leakage-aware evaluation, business-cost metrics,
 drift monitoring and an adversarial (evasion) test, delivered with an analyst-style dashboard.

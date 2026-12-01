@@ -73,6 +73,17 @@ shows a gain of about 0.03 that is within noise. This is a weak single-feature a
 0.72-0.82. The overnight 0-6 h block also shows PSI 1.36, so part of this is plausibly a daily cycle. KS tests flag nearly every feature at these sample sizes and
 are not informative here. A drift alert should trigger investigation, not be read as proven degradation.
 
+**Precision, F1 and confusion matrix (test, 92,576 transactions, 115 frauds; XGBoost is the 5-seed mean).** Accuracy is uninformative (0.996-1.000 in every row; predicting "no fraud" gives 0.9988).
+| Model | Operating point | TP | FP | FN | TN | Precision | Recall | F1 |
+|---|---|---|---|---|---|---|---|---|
+| LogReg | threshold tuned on validation (cost 10) | 74 | 8 | 41 | 92,453 | 0.90 | 0.64 | 0.75 |
+| XGBoost | threshold tuned on validation (cost 10) | 83 | 7 | 32 | 92,454 | 0.92 | 0.72 | 0.81 |
+| LogReg | top 0.5% alert budget | 97 | 366 | 18 | 92,095 | 0.21 | 0.84 | 0.34 |
+| XGBoost | top 0.5% alert budget | 96 | 367 | 19 | 92,094 | 0.21 | 0.84 | 0.33 |
+
+The two operating points trade precision for recall: the cost-tuned threshold raises about 90 mostly correct alerts but misses 28-36% of frauds; the 0.5% budget catches about 84% of frauds with 4 in 5 alerts false.
+The F1 gap between XGBoost and logistic regression at the tuned threshold rests on 115 test frauds and a threshold chosen on 44 validation frauds: suggestive only.
+
 **Tuning, calibration and label delay.** A 25-config random search selected on validation PR-AUC gave test PR-AUC 0.799 vs 0.793 for the default configuration: no established gain (CI width about 0.15; selection on 44 frauds).
 Class weighting inflates probabilities (mean predicted 0.0020 vs prevalence 0.0012); Platt scaling on validation lowers Brier from 0.00052 to 0.00040 without changing ranking, whereas isotonic regression reduced PR-AUC through ties.
 With labels delayed relative to the test window, PR-AUC is stable up to a 12 h delay (0.789) and falls to 0.740 at 24 h. This simulation only shortens the training window and does not implement the feedback/delayed split of [1].

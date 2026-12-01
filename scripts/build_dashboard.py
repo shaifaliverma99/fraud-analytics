@@ -1,7 +1,7 @@
 """Builds dashboard/index.html (self-contained, no external assets) from results/*.csv."""
 import pandas as pd, html
 B = pd.read_csv("results/baselines_raw.csv"); C = pd.read_csv("results/cost_sensitivity.csv")
-E = pd.read_csv("results/evasion.csv"); D = pd.read_csv("results/drift.csv")
+E = pd.read_csv("results/evasion.csv"); CM = pd.read_csv("results/confusion.csv"); TU = pd.read_csv("results/tuning.csv"); CA = pd.read_csv("results/calibration.csv"); LD = pd.read_csv("results/label_delay.csv"); D = pd.read_csv("results/drift.csv")
 COL = ["#2a6fdb", "#e0782b", "#3a9d5d", "#8a63d2"]
 
 def table(df, fmt=3):
@@ -58,5 +58,10 @@ table{{border-collapse:collapse;width:100%;font-size:.85rem}}th,td{{padding:4px 
 <p class=cav>No evasion effect: detection relies on V1..V28, not Amount. A weak single-feature attack; adversarial-training gains are within noise.</p></section>
 <section><h2>4. Drift vs training window, per 6 h block</h2>{dr}{dp}{table(D[["hours","n","frauds","max_psi","worst_feat","n_psi_gt_0p25","pr_auc","recall_0p5","in_training"]], 2)}
 <p class=cav>Blocks before 28 h are in-sample (PR-AUC ~1). Two daily cycles only: time-of-day effects cannot be separated from drift. Per-block PR-AUC rests on 27-63 frauds.</p></section>
+<section><h2>5. Precision, F1 and confusion matrix (test)</h2>{table(CM, 3)}
+<p class=cav>Accuracy is 0.996-1.000 in every row; predicting "no fraud" gives 0.9988, so it is uninformative. The two operating points trade precision for recall. F1 differences rest on 115 test frauds.</p></section>
+<section><h2>6. Tuning, calibration, label delay</h2><p class=note>Tuning (25-config search, selected on validation)</p>{table(TU)}<p class=note>Calibration (test, seed 0)</p>{table(CA, 5)}
+<p class=note>Simulated label delay (fixed top-0.5% budget)</p>{table(LD)}{lines({"PR-AUC": LD.test_pr_auc.tolist(), "recall@0.5%": LD.test_recall_0p5.tolist()}, [f"{d}h" for d in LD.label_delay_h], "label delay", 0.6, 1)}
+<p class=cav>Tuning gain (+0.006) is inside the CI. Class weighting inflates probabilities; Platt scaling fixes the mean without changing ranking. Delay simulation only shortens the training window and is short relative to real verification delays.</p></section>
 </body></html>"""
 open("dashboard/index.html", "w").write(page); print("wrote dashboard/index.html", len(page), "bytes")
