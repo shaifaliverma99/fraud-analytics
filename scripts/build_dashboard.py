@@ -1,0 +1,62 @@
+"""Builds dashboard/index.html (self-contained, no external assets) from results/*.csv."""
+import pandas as pd, html
+B = pd.read_csv("results/baselines_raw.csv"); C = pd.read_csv("results/cost_sensitivity.csv")
+E = pd.read_csv("results/evasion.csv"); D = pd.read_csv("results/drift.csv")
+COL = ["#2a6fdb", "#e0782b", "#3a9d5d", "#8a63d2"]
+
+def table(df, fmt=3):
+    h = "".join(f"<th>{html.escape(str(c))}</th>" for c in df.columns)
+    r = "".join("<tr>" + "".join(f"<td>{round(v, fmt) if isinstance(v, float) else html.escape(str(v))}</td>" for v in row) + "</tr>" for row in df.values)
+    return f"<div class=scroll><table><tr>{h}</tr>{r}</table></div>"
+
+def lines(series, xs, ylab, ymin=None, ymax=None, w=560, h=220):
+    """series: {name: [y...]} over categorical xs; inline SVG line chart."""
+    allv = [v for s in series.values() for v in s if v == v]; lo = min(allv) if ymin is None else ymin; hi = max(allv) if ymax is None else ymax
+    px = lambda i: 50 + i * (w - 70) / max(1, len(xs) - 1); py = lambda v: h - 30 - (v - lo) / ((hi - lo) or 1) * (h - 50)
+    o = [f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{html.escape(ylab)}">']
+    for t in range(5):
+        v = lo + (hi - lo) * t / 4; o.append(f'<line x1="50" x2="{w-20}" y1="{py(v):.1f}" y2="{py(v):.1f}" class=grid /><text x="46" y="{py(v)+4:.1f}" class=ax text-anchor=end>{v:.2f}</text>')
+    for i, x in enumerate(xs): o.append(f'<text x="{px(i):.1f}" y="{h-12}" class=ax text-anchor=middle>{html.escape(str(x))}</text>')
+    for k, (n, s) in enumerate(series.items()):
+        pts = " ".join(f"{px(i):.1f},{py(v):.1f}" for i, v in enumerate(s) if v == v)
+        o.append(f'<polyline points="{pts}" fill=none stroke="{COL[k%4]}" stroke-width=2 />')
+        for i, v in enumerate(s):
+            if v == v: o.append(f'<circle cx="{px(i):.1f}" cy="{py(v):.1f}" r=3 fill="{COL[k%4]}"><title>{html.escape(n)} @ {xs[i]}: {v:.3f}</title></circle>')
+    o.append("</svg><div class=legend>" + "".join(f'<span><i style="background:{COL[k%4]}"></i>{html.escape(n)}</span>' for k, n in enumerate(series)) + "</div>")
+    return "".join(o)
+
+# 1 baselines
+T = B[B.split == "temporal"].groupby("model")[["pr_auc", "recall_at_0p5pct", "amt_recall_at_0p5pct", "net_savings"]].mean().round(3).reset_index()
+rnd = B[B.split == "random"][["pr_auc", "recall_at_0p5pct", "amt_recall_at_0p5pct", "net_savings"]].mean().round(3)
+T.loc[len(T)] = ["xgb, RANDOM split (control)"] + list(rnd)
+ci = B[(B.split == "temporal") & (B.seed == 0)][["model", "pr_auc", "pr_lo", "pr_hi"]].round(3)
+# 2 cost
+cx = sorted(C.review_cost.unique()); cs = {m: C[C.model == m].sort_values("review_cost").net_savings.tolist() for m in C.model.unique()}
+# 3 evasion
+fx = sorted(E.factor.unique(), reverse=True); ev = {v: E[E.variant == v].sort_values("factor", ascending=False).recall.tolist() for v in E.variant.unique()}
+# 4 drift
+dr = lines({"max PSI over features": D.max_psi.tolist()}, D.hours.tolist(), "max PSI") + "<p class=note>PSI &gt; 0.25 is a common 'major shift' rule of thumb.</p>"
+dp = lines({"PR-AUC": D.pr_auc.tolist(), "recall@0.5%": D.recall_0p5.tolist()}, D.hours.tolist(), "performance per block", 0, 1)
+
+page = f"""<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Fraud analytics dashboard</title><style>
+:root{{--bg:#fff;--fg:#1c2230;--mut:#5b6475;--card:#f4f6fa;--line:#d9dee8}}
+@media(prefers-color-scheme:dark){{:root{{--bg:#12151c;--fg:#e6e9f0;--mut:#9aa3b5;--card:#1b2030;--line:#2e3548}}}}
+body{{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:auto}}
+h1{{font-size:1.4rem}}h2{{font-size:1.1rem;margin-top:0}}section{{background:var(--card);border-radius:10px;padding:14px 16px;margin:14px 0}}
+table{{border-collapse:collapse;width:100%;font-size:.85rem}}th,td{{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right}}th:first-child,td:first-child{{text-align:left}}
+.scroll{{overflow-x:auto}}svg{{width:100%;height:auto}}.grid{{stroke:var(--line)}}.ax{{fill:var(--mut);font-size:10px}}
+.legend span{{margin-right:14px;font-size:.85rem}}.legend i{{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}}
+.note,.cav{{color:var(--mut);font-size:.85rem}}.cav{{border-left:3px solid #e0782b;padding-left:8px}}</style></head><body>
+<h1>Cost-aware card-fraud detection: results</h1>
+<p class=note>ULB credit-card data (284,807 txns / 48 h / 492 frauds). Time-ordered split; threshold chosen on validation; test has only 115 frauds. Review cost (10) is an assumption.</p>
+<section><h2>1. Baselines (test period)</h2>{table(T)}<p class=note>PR-AUC 95% bootstrap CI (seed 0)</p>{table(ci)}
+<p class=cav>XGBoost vs logistic regression, and temporal vs random split, differ by about the CI width, so they are suggestive, not established. Isolation Forest (unsupervised) is far worse.</p></section>
+<section><h2>2. Net savings vs review cost</h2>{lines(cs, cx, "net savings")}
+<p class=cav>Above cost ~50 the validation-tuned threshold collapses to a few alerts (44 validation frauds): threshold instability, not model quality. Total test fraud amount: 16,413.</p></section>
+<section><h2>3. Evasion: fraudster scales down Amount (recall @0.5% alerts)</h2>{lines(ev, [f"x{f}" for f in fx], "recall", 0.7, 0.9)}
+<p class=cav>No evasion effect: detection relies on V1..V28, not Amount. A weak single-feature attack; adversarial-training gains are within noise.</p></section>
+<section><h2>4. Drift vs training window, per 6 h block</h2>{dr}{dp}{table(D[["hours","n","frauds","max_psi","worst_feat","n_psi_gt_0p25","pr_auc","recall_0p5","in_training"]], 2)}
+<p class=cav>Blocks before 28 h are in-sample (PR-AUC ~1). Two daily cycles only: time-of-day effects cannot be separated from drift. Per-block PR-AUC rests on 27-63 frauds.</p></section>
+</body></html>"""
+open("dashboard/index.html", "w").write(page); print("wrote dashboard/index.html", len(page), "bytes")

@@ -73,7 +73,7 @@ training window). (2) Almost every feature has KS p<1e-3 in every block; with 10
 (3) Per-block PR-AUC rests on 27-63 frauds and is noisy. A drift alert would be a trigger to investigate or retrain, not proof of degradation.
 
 ## Planned
-Dashboard, short write-up.
+Short write-up.
 
 ## Reproduce
     pip install -r requirements.txt
@@ -83,3 +83,4 @@ Dashboard, short write-up.
     python scripts/cost_and_dedup.py
     python scripts/evasion.py
     python scripts/drift.py
+    python scripts/build_dashboard.py   # writes dashboard/index.html (self-contained)
