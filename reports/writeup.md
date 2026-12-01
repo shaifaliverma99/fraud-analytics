@@ -29,6 +29,21 @@ than the one used for training and threshold choice. The review cost (10 per ale
 2. A. C. Bahnsen, D. Aouada, B. Ottersten, "Example-Dependent Cost-Sensitive Decision Trees," *Expert Systems with Applications*, vol. 42, no. 19, pp. 6609-6619, 2015.
 3. A. Dal Pozzolo, O. Caelen, R. A. Johnson, G. Bontempi, "Calibrating Probability with Undersampling for Unbalanced Classification," *IEEE Symposium Series on Computational Intelligence (SSCI)*, 2015.
 
+### Indicative comparison with the base paper [1] (not a like-for-like benchmark)
+[1] does not report accuracy; it uses Pk (precision among the top-k daily alerts; k = 100 in its worked example), CPk (card precision) and AUC (Table III of the accepted manuscript).
+Its best method (AW) reports Pk 0.77, CPk 0.37, AUC 0.94 on its 2014-2015 data and Pk 0.75, CPk 0.35, AUC 0.94 on its 2013 data. Part of the 2013 data was released publicly and is likely the
+ULB dataset used here, but [1] does not state that this exact file was evaluated.
+
+| Metric | [1] best method (Table III) | This project, XGBoost, test period |
+|---|---|---|
+| ROC-AUC | 0.94 | about 0.98 |
+| Alert precision | Pk 0.75-0.77 (top-100 daily alerts) | 0.92 at the validation-tuned threshold (~90 alerts); 0.21 at the top-0.5% budget (~460 alerts) |
+| PR-AUC | not reported | 0.79 |
+
+This table is indicative only. The data differ (a proprietary multi-year stream vs 48 hours of public data), Pk is measured at a fixed k per day whereas precision here depends on the alert count,
+[1] averages over daily windows and reports card-level precision (this data has no card IDs), and the test set here has 115 frauds. The defensible reading is that AUC and alert precision are in a
+similar range to [1], a sanity check and not evidence that this project matches or beats it.
+
 ## 3. Data and its limits
 ULB credit-card data via OpenML (id 1597): 284,807 transactions over 48 hours, 492 frauds (0.173%). Features are `Time`, `Amount` and 28 anonymised PCA
 components. Limits: no merchant, channel or customer IDs, so segment-level analysis is not possible; PCA features are not interpretable; only 48 hours, so
