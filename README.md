@@ -55,8 +55,25 @@ Reading: shrinking Amount does NOT evade the model, because detection relies on 
 baseline, so Amount contributes little. Adversarial-training differences (about 0.03) are within seed/sample noise (115 test frauds), so no benefit is
 established. Limitation: this is a weak, single-feature attack; a realistic evasion study needs raw features (merchant, device, velocity), which this dataset lacks.
 
+## Drift monitoring (`scripts/drift.py`)
+Per 6-hour block vs the training window (0-28 h): PSI (10 reference-quantile bins) and KS test per feature, plus model PR-AUC / recall @0.5% per block (3-seed XGBoost).
+| Block (h) | frauds | max PSI (feature) | features PSI>0.25 | PR-AUC | recall@0.5% |
+|---|---|---|---|---|---|
+| 6-12 | 91 | 0.03 (V12) | 0 | in-sample | in-sample |
+| 18-24 | 64 | 0.24 (V12) | 0 | in-sample | in-sample |
+| 24-30* | 69 | 1.53 (V1) | 11 | 0.98 (partly in-sample) | 0.81 |
+| 30-36 | 27 | 1.57 (V1) | 8 | 0.72 | 0.82 |
+| 36-42 | 63 | 1.50 (V1) | 8 | 0.82 | 0.87 |
+| 42-48 | 52 | 1.57 (V1) | 8 | 0.76 | 0.79 |
+*training ends at 28 h, so this block straddles the boundary. Blocks 0-3 are in-sample (PR-AUC about 1.0, not meaningful).
+
+Reading: from ~24 h on, 8-11 features exceed the common PSI>0.25 "major shift" rule of thumb, and out-of-sample PR-AUC (0.72-0.82) is below the in-sample level.
+Caveats: (1) 48 h is only two daily cycles, so time-of-day effects and true drift cannot be separated (the 0-6 h block, also overnight, shows PSI 1.36 against the
+training window). (2) Almost every feature has KS p<1e-3 in every block; with 10^4-10^5 rows per block KS flags tiny shifts, so PSI magnitude is the more useful signal.
+(3) Per-block PR-AUC rests on 27-63 frauds and is noisy. A drift alert would be a trigger to investigate or retrain, not proof of degradation.
+
 ## Planned
-Drift monitoring across time blocks, dashboard, short write-up.
+Dashboard, short write-up.
 
 ## Reproduce
     pip install -r requirements.txt
@@ -65,3 +82,4 @@ Drift monitoring across time blocks, dashboard, short write-up.
     python scripts/baselines.py
     python scripts/cost_and_dedup.py
     python scripts/evasion.py
+    python scripts/drift.py
