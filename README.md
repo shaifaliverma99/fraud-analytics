@@ -112,6 +112,10 @@ recalibration. Platt scaling fixes the mean and lowers Brier without changing ra
 Reading: performance is stable for delays up to ~12 h and degrades at 24 h (PR-AUC 0.74). Limitations: this only shortens the training window; it does not model the paper's feedback/delayed-sample split or alert-feedback
 selection bias, and real verification delays are days, longer than this 48 h dataset can represent.
 
+## Precision at top-k (`scripts/precision_at_k.py`)
+Test period, top-k alerts by score (XGBoost 5-seed mean): P@50 1.00, P@100 0.86, P@200 0.46 (LogReg 0.96 / 0.81 / 0.46); ROC-AUC 0.979 / 0.975. With 115 test frauds P@200 cannot exceed 0.575.
+The base paper [1] reports Pk 0.75-0.77 at k=100 over daily windows on proprietary data; this is not a like-for-like comparison (see `reports/writeup.md`).
+
 ## Planned
 Short write-up.
 
@@ -125,4 +129,5 @@ Short write-up.
     python scripts/drift.py
     python scripts/confusion.py
     python scripts/weaknesses.py
+    python scripts/precision_at_k.py
     python scripts/build_dashboard.py   # writes dashboard/index.html (self-contained)

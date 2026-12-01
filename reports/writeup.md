@@ -38,11 +38,12 @@ ULB dataset used here, but [1] does not state that this exact file was evaluated
 |---|---|---|
 | ROC-AUC | 0.94 | about 0.98 |
 | Alert precision | Pk 0.75-0.77 (top-100 daily alerts) | 0.92 at the validation-tuned threshold (~90 alerts); 0.21 at the top-0.5% budget (~460 alerts) |
+| Precision at top-100 alerts | Pk 0.75-0.77 (daily windows) | P@100 0.86 XGBoost / 0.81 LogReg (one 12 h window; P@200 0.46, capped at 0.575 by 115 frauds) |
 | PR-AUC | not reported | 0.79 |
 
 This table is indicative only. The data differ (a proprietary multi-year stream vs 48 hours of public data), Pk is measured at a fixed k per day whereas precision here depends on the alert count,
 [1] averages over daily windows and reports card-level precision (this data has no card IDs), and the test set here has 115 frauds. The defensible reading is that AUC and alert precision are in a
-similar range to [1], a sanity check and not evidence that this project matches or beats it.
+similar range to [1], or somewhat higher, which given the differences above and 115 test frauds is within what noise and dataset differences could explain, a sanity check and not evidence that this project matches or beats it.
 
 ## 3. Data and its limits
 ULB credit-card data via OpenML (id 1597): 284,807 transactions over 48 hours, 492 frauds (0.173%). Features are `Time`, `Amount` and 28 anonymised PCA
