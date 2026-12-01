@@ -116,6 +116,14 @@ selection bias, and real verification delays are days, longer than this 48 h dat
 Test period, top-k alerts by score (XGBoost 5-seed mean): P@50 1.00, P@100 0.86, P@200 0.46 (LogReg 0.96 / 0.81 / 0.46); ROC-AUC 0.979 / 0.975. With 115 test frauds P@200 cannot exceed 0.575.
 The base paper [1] reports Pk 0.75-0.77 at k=100 over daily windows on proprietary data; this is not a like-for-like comparison (see `reports/writeup.md`).
 
+## Working model (`models/`, `scripts/train_final.py`, `scripts/predict.py`)
+    python scripts/train_final.py                         # trains and writes models/xgb_fraud.json + models/model_card.json
+    python scripts/predict.py new_transactions.csv out.csv   # input needs columns V1..V28, Amount; adds fraud_prob and alert
+
+XGBoost trained on 0-28 h, Platt-calibrated and alert-thresholded on 28-36 h (threshold 0.358 calibrated probability, from the ASSUMED review cost of 10), stored as JSON (no pickle).
+Test window 36-48 h (one seed): 91 alerts, 83 true frauds, 8 false alarms, 32 missed (precision 0.91, recall 0.72), net savings 9,846 at cost 10.
+Limits: 48 h of public PCA-anonymised data, 115 test frauds, drift seen after ~24 h, threshold depends on the assumed review cost. A research/portfolio model, not for production use; see `models/model_card.json`.
+
 ## Planned
 Short write-up.
 
