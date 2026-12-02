@@ -100,6 +100,28 @@ XGBoost & top 0.5\% & 96 & 367 & 19 & 0.21 & 0.84 & 0.33 \\
 \end{tabular}
 \end{table}
 
+\subsection{Comparison with the base paper}
+Table~\ref{tab:bp} sets our numbers beside Table~III of \cite{dalpozzolo2018realistic}. The comparison is indicative only. The base paper averages $P_k$ with $k=100$ over daily investigator batches on a proprietary stream of more than 75 million transactions and also reports card-level precision (CP$_k$), which needs card identifiers that the public data lack; we compute none of its daily averages and no CP$_k$. Our $P_k$ is taken over the whole 48-hour test window (92,576 transactions, 115 frauds) with one trained model, and its ceiling at $k=200$ is 0.575. We therefore draw no conclusion about which method is better: the higher ROC-AUC here (0.979 versus 0.94) reflects different data, not a stronger method. Qualitatively, both studies find that precision-based metrics are the informative ones.
+
+\begin{table}[t]
+\caption{Indicative comparison with the base paper \cite{dalpozzolo2018realistic} (its Table~III; best method AW, mean over daily batches; datasets 2014--2015 / 2013). Not a like-for-like benchmark.}
+\label{tab:bp}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcc}
+\toprule
+Metric & Base paper (AW) & This work (XGBoost) \\
+\midrule
+$P_k$, $k=100$ & 0.77 / 0.75 & 0.86 \\
+CP$_k$ (card-level) & 0.37 / 0.35 & n/a \\
+ROC-AUC & 0.94 / 0.94 & 0.979 \\
+PR-AUC & not reported & 0.793 \\
+Data size & $>$75M transactions & 284,807 \\
+Test frauds & not comparable & 115 \\
+Evaluation & daily batches, delayed labels & single 48 h time split \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Cost sensitivity and threshold instability (RQ2)}
 Fig.~\ref{fig:cost} plots test net savings against the assumed review cost, with the threshold re-tuned on validation for each cost. Up to $c=25$ both models retain about 9,000--12,000 of the 16,413 total test fraud amount and are nearly interchangeable. At $c=50$ the chosen threshold yields 54 (logistic regression) and about 10 (XGBoost) alerts, and at $c\ge100$ one to four alerts; logistic regression turns negative (net $-397$ at $c=100$). With 44 validation frauds the net-savings curve is too noisy to locate a high-cost optimum, so this reflects threshold instability and not model quality. A fixed alert budget avoids the problem.
 
