@@ -57,12 +57,13 @@ A random-split control quantifies how optimistic non-temporal evaluation is.
 
 ## 5. Results
 **Baselines (test).** Logistic regression PR-AUC 0.734 [0.64, 0.82]; XGBoost 0.793 (seed 0: 0.789 [0.71, 0.86]); Isolation Forest 0.035; XGBoost under a random
-split 0.849. Recall at a 0.5% alert budget is about 0.84 for both supervised models. Supervised models clearly beat the unsupervised baseline. XGBoost vs
-logistic regression, and temporal vs random split, differ by about the CI width with only 115 test frauds: **suggestive, not established**.
+split 0.849. Recall at a 0.5% alert budget is about 0.84 for both supervised models. Supervised models clearly beat the unsupervised baseline. A paired bootstrap on the same test
+transactions puts XGBoost's PR-AUC advantage over logistic regression at 0.055 (95% CI 0.004 to 0.115): detectable but small, with ROC-AUC and recall at 0.5% not
+distinguishable. Temporal vs random split differs by about the CI width: **suggestive, not established**.
 
 **Review-cost sensitivity.** For costs up to about 25 both models retain most of the 16,413 total test fraud amount (net savings about 9-11k) and are nearly
 interchangeable. At cost 50 and above the validation-tuned threshold collapses to a handful of alerts (only 44 validation frauds); this is threshold
-instability, not model quality, and logistic regression turns negative at cost 100. A fixed alert budget is the more robust policy at high review cost.
+instability, not model quality, and logistic regression turns negative at cost 100. A rolling-window test on four folds shows the tuned threshold swings widely and can reach zero alerts at high cost, while a fixed 0.5% budget ignores cost and loses money at high cost: neither is a fix, and the threshold must track the review cost.
 
 **Duplicates.** Dropping exact duplicates changes XGBoost PR-AUC from 0.793 to 0.792; duplicates do not explain the results.
 

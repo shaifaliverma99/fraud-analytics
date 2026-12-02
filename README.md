@@ -23,9 +23,9 @@ only 48 h of history (limited drift), 1,081 exact duplicate rows (19 frauds). Ra
 | Isolation Forest (unsupervised) | 0.035 [0.03, 0.05] | 0.18 | 0.23 |
 | XGBoost, random split (control) | 0.849 | 0.88 | 0.76 |
 
-Reading: supervised models are far better than the unsupervised anomaly baseline. XGBoost vs logistic regression
-and temporal vs random split differ by amounts comparable to the CI width (115 test frauds), so those differences are
-suggestive, not established.
+Reading: supervised models are far better than the unsupervised anomaly baseline. A paired bootstrap on the same test
+transactions puts XGBoost's PR-AUC advantage over logistic regression at 0.055 (95% CI 0.004 to 0.115): detectable but small, and not
+distinguishable on ROC-AUC or recall at 0.5%. Temporal vs random split differs by about the CI width, so that gap is suggestive, not established.
 
 ## Review-cost sensitivity and duplicate ablation (`scripts/cost_and_dedup.py`)
 Threshold re-tuned on validation for each review cost, evaluated on test (total test fraud amount = 16,413).
@@ -39,7 +39,7 @@ Threshold re-tuned on validation for each review cost, evaluated on test (total 
 
 Reading: up to cost ~25 both models save most of the fraud amount, and the choice of model matters little. At cost >= 50 the
 validation-chosen threshold collapses to a handful of alerts (only 44 validation frauds, so the net-savings curve is noisy);
-those rows reflect threshold instability, not model quality. A fixed alert budget is a more robust policy at high review cost.
+those rows reflect threshold instability, not model quality. A fixed alert budget gives predictable workload but ignores cost and loses money at high cost (rolling-window test below), so it is not a fix.
 Dropping exact duplicates barely changes results (PR-AUC 0.793 -> 0.792), so duplicates are not driving the numbers.
 
 ## Evasion test (`scripts/evasion.py`)

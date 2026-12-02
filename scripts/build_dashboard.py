@@ -51,7 +51,7 @@ table{{border-collapse:collapse;width:100%;font-size:.85rem}}th,td{{padding:4px 
 <h1>Cost-aware card-fraud detection: results</h1>
 <p class=note>ULB credit-card data (284,807 txns / 48 h / 492 frauds). Time-ordered split; threshold chosen on validation; test has only 115 frauds. Review cost (10) is an assumption.</p>
 <section><h2>1. Baselines (test period)</h2>{table(T)}<p class=note>PR-AUC 95% bootstrap CI (seed 0)</p>{table(ci)}
-<p class=cav>XGBoost vs logistic regression, and temporal vs random split, differ by about the CI width, so they are suggestive, not established. Isolation Forest (unsupervised) is far worse.</p></section>
+<p class=cav>Paired bootstrap: XGBoost's PR-AUC edge over logistic regression is 0.055 (95% CI 0.004 to 0.115), small but detectable; temporal vs random split differs by about the CI width, so that gap is suggestive, not established. Isolation Forest (unsupervised) is far worse.</p></section>
 <section><h2>2. Net savings vs review cost</h2>{lines(cs, cx, "net savings")}
 <p class=cav>Above cost ~50 the validation-tuned threshold collapses to a few alerts (44 validation frauds): threshold instability, not model quality. Total test fraud amount: 16,413.</p></section>
 <section><h2>3. Evasion: fraudster scales down Amount (recall @0.5% alerts)</h2>{lines(ev, [f"x{f}" for f in fx], "recall", 0.7, 0.9)}
