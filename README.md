@@ -142,4 +142,10 @@ Fill in the placeholders in the paper; read the cited papers and confirm the dat
     python scripts/confusion.py
     python scripts/weaknesses.py
     python scripts/precision_at_k.py
+    python scripts/paired_bootstrap.py      # paired bootstrap, XGBoost vs logistic regression
+    python scripts/rolling_threshold.py     # rolling-window threshold test
     python scripts/build_dashboard.py   # writes dashboard/index.html (self-contained)
+
+## Paired bootstrap and rolling-window threshold test
+- `scripts/paired_bootstrap.py` -> `results/paired_bootstrap.csv`: XGBoost minus logistic regression on the same test transactions (2,000 resamples). PR-AUC difference 0.055 (95% CI 0.004 to 0.115); ROC-AUC and recall at 0.5% are not distinguishable. Treats transactions as independent; one XGBoost seed.
+- `scripts/rolling_threshold.py` -> `results/rolling_threshold.csv`, `results/rolling_threshold_raw.csv`: four sliding folds (8 h validation, 8 h test). Tuned-threshold alert counts swing widely and can reach zero at high review cost; a fixed 0.5% budget loses money at high cost. Folds overlap, so they are not independent.
