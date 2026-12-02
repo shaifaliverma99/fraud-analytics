@@ -19,7 +19,7 @@ Graphic Era University, Dehradun, India\\[0pt]
 \maketitle
 
 \begin{abstract}
-Reported performance of card-fraud detectors depends heavily on how they are evaluated. We study a small, fully reproducible pipeline on the public ULB card-transaction data (284,807 transactions over 48 h, 492 frauds, 0.173\%) using a time-ordered split, thresholds chosen on a later validation window, and business-cost metrics. Supervised models clearly beat an unsupervised Isolation Forest (test PR-AUC 0.79 and 0.73 versus 0.035), but XGBoost and logistic regression are statistically indistinguishable with 115 test frauds. A net-savings-optimal threshold chosen on 44 validation frauds is stable only for review costs up to about 25 and collapses to a handful of alerts above 50. Class weighting inflates predicted probabilities (mean 0.0020 versus prevalence 0.0012); Platt scaling on validation lowers the Brier score from 0.00052 to 0.00040 without changing the ranking. A 25-configuration hyperparameter search gives no established gain. Feature-shift statistics flag 8--11 of 29 features from 24 h onward, but two daily cycles cannot separate drift from time-of-day effects; shrinking the transaction amount does not evade the model. We state the limits of each result and release code and a pinned environment that reproduces every number exactly.
+How well a card-fraud detector appears to work depends a great deal on how it is tested. We build a small, fully reproducible pipeline on the public ULB card-transaction data (284,807 transactions over 48 h, 492 frauds, 0.173\%). We split the data by time, choose thresholds on a later validation window, and score models with business-cost metrics. Supervised models clearly beat an unsupervised Isolation Forest (test PR-AUC 0.79 and 0.73 against 0.035), but with only 115 test frauds we cannot tell XGBoost and logistic regression apart. A threshold that maximises net savings, picked using 44 validation frauds, holds up only for review costs up to about 25 and collapses to a handful of alerts above 50. Class weighting inflates predicted probabilities (mean 0.0020 against a prevalence of 0.0012); Platt scaling fitted on validation lowers the Brier score from 0.00052 to 0.00040 and leaves the ranking untouched. A 25-configuration hyperparameter search gives no established gain. Feature-shift statistics flag 8--11 of 29 features from 24 h onward, but two daily cycles are too few to separate drift from time-of-day effects, and shrinking the transaction amount does not fool the model. For each result we say what it does and does not show, and we release code and a pinned environment that reproduce every number exactly.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -27,43 +27,43 @@ fraud detection, imbalanced classification, cost-sensitive evaluation, probabili
 \end{IEEEkeywords}
 
 \section{Introduction}
-Card-fraud detection is an imbalanced, non-stationary problem in which alerts are reviewed by human investigators under a limited budget \cite{dalpozzolo2018realistic,dalpozzolo2014lessons}. Papers often report a single ranking metric on a random split, which can overstate deployment performance and hides decisions that matter operationally: where to set the alert threshold, whether scores are usable as probabilities, and how quickly performance degrades as labels arrive late or behaviour shifts.
+Card fraud is rare, and its patterns change over time. Human investigators review the alerts, and they can only review so many \cite{dalpozzolo2018realistic,dalpozzolo2014lessons}. Even so, many papers report one ranking metric on a random split. That can make a detector look better than it will be in use, and it skips the questions that matter day to day: where to put the alert threshold, whether the scores can be read as probabilities, and how fast performance drops when labels arrive late or customer behaviour shifts.
 
-This paper does not propose a new detector. It asks four narrow questions on a public benchmark and answers each with explicit uncertainty:
+We do not propose a new detector here. Instead we ask four narrow questions on a public benchmark and report the uncertainty in each answer:
 \begin{itemize}
-\item \textbf{RQ1} How far do conclusions about model families depend on the split and on the metric?
+\item \textbf{RQ1} How much do conclusions about model families depend on the split and on the metric?
 \item \textbf{RQ2} How stable is a threshold that maximises net savings under an assumed review cost?
-\item \textbf{RQ3} Are the scores of a class-weighted model calibrated, and does recalibration change ranking?
-\item \textbf{RQ4} What do feature-shift statistics, simulated label delay and a simple evasion attack show on a 48-hour dataset?
+\item \textbf{RQ3} Are the scores of a class-weighted model calibrated, and does recalibrating them change the ranking?
+\item \textbf{RQ4} What can feature-shift statistics, simulated label delay and a simple evasion attack tell us on a 48-hour dataset?
 \end{itemize}
-Contributions: (i) a leakage-aware, cost-aware protocol with bootstrap intervals and multi-seed averages; (ii) evidence that cost-tuned thresholds are fragile when validation frauds are few; (iii) a calibration check showing that class weighting breaks probability semantics; (iv) honest limits on drift and evasion claims; and (v) a pinned, exactly reproducible repository.
+Our contributions are: (i) an evaluation protocol that controls leakage and accounts for cost, with bootstrap intervals and multi-seed averages; (ii) evidence that cost-tuned thresholds are fragile when the validation set has few frauds; (iii) a calibration check showing that class weighting distorts predicted probabilities; (iv) plain statements of how far the drift and evasion results can be trusted; and (v) a pinned repository that reproduces our results exactly.
 
 \section{Related Work}
-\textbf{Realistic evaluation.} Dal Pozzolo \emph{et al.} \cite{dalpozzolo2018realistic} formalise card-fraud detection with class imbalance, concept drift and verification latency, report alert precision $P_k$, card precision and AUC on a proprietary stream of more than 75 million transactions, and propose aggregating a classifier trained on investigator feedback with one trained on delayed labels. Earlier practitioner lessons on unbalanced and non-stationary data are in \cite{dalpozzolo2014lessons}; a streaming framework is in \cite{carcillo2018scarff}; an open handbook promotes reproducible experiments \cite{leborgne2022handbook}. Subsequent transactions as additional context are studied in \cite{nguyen2022future}, and domain adaptation across fraud settings in \cite{lebichot2020domain}. We borrow the concerns of \cite{dalpozzolo2018realistic} (time-ordered evaluation, drift, delay) on a public dataset; we do not reproduce its learning strategy.
+\textbf{Realistic evaluation.} Dal Pozzolo \emph{et al.} \cite{dalpozzolo2018realistic} describe card-fraud detection as a problem of class imbalance, concept drift and verification latency. They report alert precision $P_k$, card precision and AUC on a proprietary stream of more than 75 million transactions, and they propose combining a classifier trained on investigator feedback with one trained on delayed labels. Earlier practitioner lessons on unbalanced, non-stationary data appear in \cite{dalpozzolo2014lessons}, a streaming framework in \cite{carcillo2018scarff}, and an open handbook that promotes reproducible experiments in \cite{leborgne2022handbook}. Later work studies subsequent transactions as extra context \cite{nguyen2022future} and domain adaptation across fraud settings \cite{lebichot2020domain}. We take over the concerns of \cite{dalpozzolo2018realistic}, namely time-ordered evaluation, drift and label delay, and apply them to a public dataset. We do not reproduce their learning strategy.
 
-\textbf{Cost and metrics.} Cost-sensitive learning \cite{elkan2001foundations} and example-dependent costs for fraud \cite{bahnsen2015example} motivate amount-weighted and net-savings metrics. Precision--recall analysis is preferred to ROC on imbalanced data \cite{saito2015precision}; our Isolation Forest result illustrates this (ROC-AUC 0.94, PR-AUC 0.035).
+\textbf{Cost and metrics.} Cost-sensitive learning \cite{elkan2001foundations} and example-dependent costs for fraud \cite{bahnsen2015example} are the motivation for our amount-weighted and net-savings metrics. On imbalanced data, precision--recall analysis is generally preferred to ROC analysis \cite{saito2015precision}. Our Isolation Forest result shows why: its ROC-AUC is 0.94, yet its PR-AUC is only 0.035.
 
-\textbf{Calibration and drift.} Class re-weighting and undersampling shift posterior probabilities \cite{dalpozzolo2015calibrating}, and Platt scaling and isotonic regression can repair biased scores \cite{niculescu2005probabilities}. Concept-drift adaptation is surveyed in \cite{gama2014survey}.
+\textbf{Calibration and drift.} Class re-weighting and undersampling shift the posterior probabilities a model outputs \cite{dalpozzolo2015calibrating}. Platt scaling and isotonic regression can correct such biased scores \cite{niculescu2005probabilities}. Gama \emph{et al.} \cite{gama2014survey} survey concept-drift adaptation.
 
 \section{Data and Protocol}
 \subsection{Data}
-We use the public ULB credit-card data (OpenML id 1597): 284,807 transactions over 48 h, 492 frauds, features \texttt{Time}, \texttt{Amount} and 28 anonymised PCA components $V_1$--$V_{28}$. There are no card, merchant or channel identifiers, so card-level metrics and segment analysis are impossible, and the components cannot be interpreted. The data contain 1,081 exact duplicate rows (19 frauds). The dataset is commonly attributed to the ULB Machine Learning Group; we did not confirm which publication the data providers request for citation.
+We use the public ULB credit-card data (OpenML id 1597). It holds 284,807 transactions over 48 h, of which 492 are fraud. The features are \texttt{Time}, \texttt{Amount} and 28 anonymised PCA components $V_1$--$V_{28}$. Because the data carry no card, merchant or channel identifiers, we cannot compute card-level metrics or analyse segments, and the components cannot be interpreted. The data also contain 1,081 exact duplicate rows (19 of them frauds). The dataset is usually attributed to the ULB Machine Learning Group; we did not confirm which publication the data providers ask users to cite.
 
 \subsection{Split and leakage control}
-Transactions are split by time: train $<$28 h (153,944 rows, 333 frauds), validation 28--36 h (38,287; 44), test $\ge$36 h (92,576; 115). Thresholds, calibrators and hyperparameter selection use only the validation window; the test window is scored once per final configuration. A random stratified split of equal test size is included as an optimism control.
+We split transactions by time: training before 28 h (153,944 rows, 333 frauds), validation from 28 to 36 h (38,287 rows, 44 frauds), and test from 36 h onward (92,576 rows, 115 frauds). Thresholds, calibrators and hyperparameters are chosen on the validation window alone, and the test window is scored once per final configuration. As an optimism control, we also run a random stratified split with a test set of the same size.
 
 \subsection{Models}
-Logistic regression (standardised, balanced class weights); XGBoost \cite{chen2016xgboost} (300 trees, depth 4, learning rate 0.05, subsample and column sample 0.8, positive weight 20; 5 seeds); and Isolation Forest \cite{liu2008isolation} (200 trees; 5 seeds) as an unsupervised baseline.
+We use three models. Logistic regression has standardised inputs and balanced class weights. XGBoost \cite{chen2016xgboost} has 300 trees, depth 4, learning rate 0.05, subsample and column sample of 0.8, and a positive-class weight of 20; we run it with 5 seeds. Isolation Forest \cite{liu2008isolation} (200 trees, 5 seeds) serves as an unsupervised baseline.
 
 \subsection{Metrics}
-PR-AUC (average precision) with a 500-sample bootstrap 95\% interval, ROC-AUC, recall at a fixed alert budget (top 0.5\%), amount-weighted recall, precision at top-$k$, and net savings $=\sum_{\text{alerts, fraud}}\text{Amount}-c\cdot\#\text{alerts}$, where the review cost $c=10$ is an \emph{assumption}. Thresholds maximise net savings on validation. Accuracy is reported only to show it is uninformative: predicting ``no fraud'' scores 0.9988 on the test window.
+We report PR-AUC (average precision) with a 95\% bootstrap interval from 500 resamples, ROC-AUC, recall at a fixed alert budget (the top 0.5\% of transactions), amount-weighted recall, and precision at the top $k$ alerts. Net savings is $\sum_{\text{alerts, fraud}}\text{Amount}-c\cdot\#\text{alerts}$, where the review cost $c=10$ is an \emph{assumption}. Thresholds maximise net savings on the validation window. We report accuracy only to show that it is uninformative: predicting ``no fraud'' for every transaction scores 0.9988 on the test window.
 
 \subsection{Additional analyses}
-\emph{Cost sensitivity:} the threshold is re-tuned on validation for $c\in\{1,\dots,250\}$. \emph{Calibration:} Brier score and mean predicted probability, with Platt and isotonic recalibration fitted on validation. \emph{Tuning:} 25 random XGBoost configurations selected on validation PR-AUC. \emph{Label delay:} only labels older than a delay $\delta$ before the test window are used for training, evaluated at a fixed 0.5\% alert budget so no threshold needs labels. \emph{Drift:} population stability index (PSI, 10 reference-quantile bins) and two-sample Kolmogorov--Smirnov tests per feature and 6-hour block against the training window. \emph{Evasion:} the amount of every test fraud is multiplied by $f\in\{0.5,0.25,0.1,0.02\}$; only \texttt{Amount} is attacker-controllable because the other features are anonymised PCA outputs. Adversarial training adds scaled copies of training frauds.
+\emph{Cost sensitivity:} we re-tune the threshold on validation for $c\in\{1,\dots,250\}$. \emph{Calibration:} we compute the Brier score and mean predicted probability, with Platt and isotonic recalibration fitted on validation. \emph{Tuning:} we try 25 random XGBoost configurations and pick the best by validation PR-AUC. \emph{Label delay:} we train only on labels older than a delay $\delta$ before the test window, and evaluate at a fixed 0.5\% alert budget so that no threshold needs labels. \emph{Drift:} for each feature and each 6-hour block, we compute the population stability index (PSI, 10 reference-quantile bins) and a two-sample Kolmogorov--Smirnov test against the training window. \emph{Evasion:} we multiply the amount of every test fraud by $f\in\{0.5,0.25,0.1,0.02\}$. Only \texttt{Amount} is something an attacker could plausibly control, since the other features are anonymised PCA outputs. Adversarial training adds scaled copies of training frauds.
 
 \section{Results}
 \subsection{Model families and split (RQ1)}
-Table~\ref{tab:base} gives test results. Both supervised models are far better than Isolation Forest, whose ROC-AUC (0.938) looks acceptable while its PR-AUC is 0.035. XGBoost versus logistic regression (0.793 versus 0.734) differs by less than the bootstrap interval width (about 0.15). The random-split control scores higher (0.849), but this gap is also within interval width, so we regard it as suggestive of optimism, not established.
+Table~\ref{tab:base} gives the test results. Both supervised models beat Isolation Forest by a wide margin. Its ROC-AUC (0.938) looks acceptable, but its PR-AUC is 0.035. XGBoost and logistic regression (0.793 and 0.734) differ by less than the width of the bootstrap interval, which is about 0.15. The random-split control scores higher (0.849), but that gap is also inside the interval width. We read it as a hint of optimism, not as an established effect.
 
 \begin{table}[t]
 \caption{Test-period results (115 frauds). XGBoost and Isolation Forest: 5-seed mean. CI: 95\% bootstrap, seed 0.}
@@ -83,7 +83,7 @@ XGBoost, random split & 0.849 & 0.984 & 0.88 \\
 \end{table}
 
 \subsection{Operating points (RQ1, RQ2)}
-Table~\ref{tab:cm} shows two ways to choose the alert set. The validation-tuned threshold raises about 90 alerts, nearly all correct (precision 0.90--0.92) but misses 28--36\% of frauds; a fixed 0.5\% budget catches about 84\% of frauds but four of five alerts are false. Accuracy is 0.996--1.000 in every row. XGBoost's higher F1 at the tuned threshold (0.81 versus 0.75) rests on 115 test frauds and a threshold chosen with 44 validation frauds, so we treat it as suggestive. Precision at the top 100 alerts is 0.86 (XGBoost) and 0.81 (logistic regression); with 115 frauds, precision at 200 alerts cannot exceed 0.575 (observed 0.46).
+Table~\ref{tab:cm} shows two ways of choosing the set of alerts. The threshold tuned on validation raises about 90 alerts and nearly all of them are correct (precision 0.90--0.92), but it misses 28--36\% of the frauds. A fixed 0.5\% budget catches about 84\% of the frauds, but four out of five alerts are false. Accuracy is between 0.996 and 1.000 in every row, so it tells us nothing. XGBoost has a higher F1 at the tuned threshold (0.81 against 0.75), but that rests on 115 test frauds and a threshold chosen with 44 validation frauds, so we treat it as suggestive only. Precision at the top 100 alerts is 0.86 for XGBoost and 0.81 for logistic regression. With 115 frauds, precision at 200 alerts cannot exceed 0.575, and we observe 0.46.
 
 \begin{table}[t]
 \caption{Confusion matrix at two operating points (test; XGBoost is a 5-seed mean).}
@@ -102,7 +102,7 @@ XGBoost & top 0.5\% & 96 & 367 & 19 & 0.21 & 0.84 & 0.33 \\
 \end{table}
 
 \subsection{Comparison with the base paper}
-Table~\ref{tab:bp} sets our numbers beside Table~III of \cite{dalpozzolo2018realistic}. The comparison is indicative only. The base paper averages $P_k$ with $k=100$ over daily investigator batches on a proprietary stream of more than 75 million transactions and also reports card-level precision (CP$_k$), which needs card identifiers that the public data lack; we compute none of its daily averages and no CP$_k$. Our $P_k$ is taken over the whole 48-hour test window (92,576 transactions, 115 frauds) with one trained model, and its ceiling at $k=200$ is 0.575. We therefore draw no conclusion about which method is better: the higher ROC-AUC here (0.979 versus 0.94) reflects different data, not a stronger method. Qualitatively, both studies find that precision-based metrics are the informative ones.
+Table~\ref{tab:bp} puts our numbers next to Table~III of \cite{dalpozzolo2018realistic}. Treat the comparison as indicative only. The base paper averages $P_k$ with $k=100$ over daily investigator batches on a proprietary stream of more than 75 million transactions. It also reports card-level precision (CP$_k$), which needs card identifiers that the public data do not have. We therefore compute no daily averages and no CP$_k$. Our $P_k$ comes from one trained model scored over the whole 48-hour test window (92,576 transactions, 115 frauds), and at $k=200$ its ceiling is 0.575. We draw no conclusion about which method is better. Our higher ROC-AUC (0.979 against 0.94) comes from different data, not from a stronger method. What the two studies do agree on is that precision-based metrics are the informative ones.
 
 \begin{table}[t]
 \caption{Indicative comparison with the base paper \cite{dalpozzolo2018realistic} (its Table~III; best method AW, mean over daily batches; datasets 2014--2015 / 2013). Not a like-for-like benchmark.}
@@ -124,7 +124,7 @@ Evaluation & daily batches, delayed labels & single 48 h time split \\
 \end{table}
 
 \subsection{Cost sensitivity and threshold instability (RQ2)}
-Fig.~\ref{fig:cost} plots test net savings against the assumed review cost, with the threshold re-tuned on validation for each cost. Up to $c=25$ both models retain about 9,000--12,000 of the 16,413 total test fraud amount and are nearly interchangeable. At $c=50$ the chosen threshold yields 54 (logistic regression) and about 10 (XGBoost) alerts, and at $c\ge100$ one to four alerts; logistic regression turns negative (net $-397$ at $c=100$). With 44 validation frauds the net-savings curve is too noisy to locate a high-cost optimum, so this reflects threshold instability and not model quality. A fixed alert budget avoids the problem.
+Fig.~\ref{fig:cost} plots test net savings against the assumed review cost, with the threshold re-tuned on validation for each cost. Up to $c=25$, both models keep about 9,000--12,000 of the 16,413 total test fraud amount, and they are nearly interchangeable. At $c=50$ the chosen threshold produces 54 alerts for logistic regression and about 10 for XGBoost. At $c\ge100$ it produces only one to four alerts, and logistic regression turns negative (net $-397$ at $c=100$). With 44 validation frauds, the net-savings curve is too noisy to locate an optimum at high cost. This is threshold instability, not a difference in model quality. A fixed alert budget avoids the problem.
 
 \begin{figure}[t]
 \centering
@@ -134,7 +134,7 @@ Fig.~\ref{fig:cost} plots test net savings against the assumed review cost, with
 \end{figure}
 
 \subsection{Calibration and tuning (RQ3)}
-The test fraud prevalence (0.00124) is lower than the training prevalence. Class weighting inflates scores: the raw XGBoost mean predicted probability is 0.00203 (Table~\ref{tab:cal}). Platt scaling fitted on validation brings it to 0.00104 and lowers the Brier score from 0.00052 to 0.00040 without altering ranking (PR-AUC unchanged); isotonic regression gives the same Brier score but reduced PR-AUC from 0.789 to 0.758 by introducing ties. These are single-seed, 44-fraud calibrations and are indicative. The best of 25 random configurations reached validation PR-AUC 0.818 (default 0.807; range 0.698--0.818) but test PR-AUC 0.799 versus 0.793: no established gain.
+The fraud prevalence in the test window (0.00124) is lower than in training. Class weighting inflates the scores: the raw XGBoost mean predicted probability is 0.00203 (Table~\ref{tab:cal}). Platt scaling fitted on validation brings it down to 0.00104 and lowers the Brier score from 0.00052 to 0.00040, without changing the ranking (PR-AUC is unchanged). Isotonic regression reaches the same Brier score, but it creates ties and so cuts PR-AUC from 0.789 to 0.758. These calibrations use a single seed and 44 validation frauds, so they are indicative. In the hyperparameter search, the best of 25 random configurations reached a validation PR-AUC of 0.818 (default 0.807; range 0.698--0.818). On the test window it scored 0.799 against 0.793 for the default, which is no established gain.
 
 \begin{table}[t]
 \caption{Calibration of class-weighted XGBoost (test, seed 0; prevalence 0.00124).}
@@ -152,7 +152,7 @@ Isotonic (validation) & 0.00040 & 0.00103 & 0.758 \\
 \end{table}
 
 \subsection{Drift, label delay and evasion (RQ4)}
-\textbf{Drift.} Against the training window, 8--11 of 29 features exceed the conventional PSI $>0.25$ level from 24 h onward, with $V_1$ largest (PSI about 1.5) (Fig.~\ref{fig:drift}); out-of-sample block PR-AUC is 0.72--0.82. The overnight 0--6 h block also shows PSI 1.36 against the training window, so with only two daily cycles part of the shift is plausibly diurnal. KS tests flag almost every feature (all blocks have 26--29 features with $p<10^{-3}$) and are uninformative at these sample sizes. Block PR-AUC rests on 27--63 frauds. A drift alert should trigger investigation, not be read as proven degradation.
+\textbf{Drift.} Measured against the training window, 8--11 of the 29 features exceed the conventional PSI threshold of 0.25 from 24 h onward, and $V_1$ shifts most (PSI about 1.5; Fig.~\ref{fig:drift}). Out-of-sample block PR-AUC stays between 0.72 and 0.82. The overnight 0--6 h block also has a PSI of 1.36 against the training window, so with only two daily cycles some of the shift is probably a time-of-day effect. KS tests flag almost every feature (in every block, 26--29 features have $p<10^{-3}$), so at these sample sizes they tell us little. Each block's PR-AUC rests on only 27--63 frauds. A drift alert should prompt an investigation. It is not proof that the model has degraded.
 
 \begin{figure}[t]
 \centering
@@ -161,7 +161,7 @@ Isotonic (validation) & 0.00040 & 0.00103 & 0.758 \\
 \label{fig:drift}
 \end{figure}
 
-\textbf{Label delay.} Fig.~\ref{fig:delay} shows PR-AUC when only labels older than $\delta$ before the test window are available. Performance is stable up to 12 h (0.798, 0.791, 0.789) and falls to 0.740 at 24 h, when 146 training frauds remain. This only shortens the training window; it does not implement the feedback/delayed-sample split of \cite{dalpozzolo2018realistic}, and real verification delays last days.
+\textbf{Label delay.} Fig.~\ref{fig:delay} shows PR-AUC when only labels older than $\delta$ before the test window are available. Performance holds up to a 12 h delay (0.798, 0.791, 0.789) and drops to 0.740 at 24 h, when 146 training frauds remain. This simulation only shortens the training window. It does not implement the feedback and delayed-sample split of \cite{dalpozzolo2018realistic}, and real verification delays last days.
 
 \begin{figure}[t]
 \centering
@@ -170,7 +170,7 @@ Isotonic (validation) & 0.00040 & 0.00103 & 0.758 \\
 \label{fig:delay}
 \end{figure}
 
-\textbf{Evasion.} Shrinking fraud amounts does not reduce recall at the 0.5\% budget (Table~\ref{tab:ev}): detection relies on $V_1$--$V_{28}$, and a model without \texttt{Amount} performs the same. Adversarial training's apparent gain at $f=0.02$ (0.864 versus 0.835) is within noise. This is a weak single-feature attack and does not establish robustness.
+\textbf{Evasion.} Shrinking fraud amounts does not reduce recall at the 0.5\% budget (Table~\ref{tab:ev}). The model relies on $V_1$--$V_{28}$, and a model without \texttt{Amount} performs the same. Adversarial training seems to help at $f=0.02$ (0.864 against 0.835), but that difference is within noise. This is a weak attack on a single feature and does not show that the model is robust.
 
 \begin{table}[t]
 \caption{Recall at the 0.5\% alert budget when fraud amounts are scaled by $f$ (5-seed mean).}
@@ -187,20 +187,20 @@ Adversarial training & 0.826 & 0.838 & 0.864 \\
 \end{tabular}
 \end{table}
 
-\textbf{Duplicates.} Dropping exact duplicates changes XGBoost PR-AUC from 0.793 to 0.792 (recall 0.837 to 0.828), so they do not drive the results.
+\textbf{Duplicates.} Removing exact duplicates moves XGBoost PR-AUC from 0.793 to 0.792 (recall from 0.837 to 0.828), so duplicates do not drive our results.
 
 \section{Discussion and Threats to Validity}
-\textbf{Relation to prior reports.} For orientation only: \cite{dalpozzolo2018realistic} report $P_k$ of 0.75--0.77 at $k{=}100$ (daily windows, proprietary data) and AUC 0.94 for its best method; we obtain precision 0.86 at the top 100 alerts and ROC-AUC 0.979. These are not comparable: the data, the daily-window averaging, card-level aggregation and the test size (115 frauds) all differ, and we make no claim of outperforming that work.
+\textbf{Relation to prior reports.} For orientation only: \cite{dalpozzolo2018realistic} report $P_k$ of 0.75--0.77 at $k{=}100$ (daily windows, proprietary data) and an AUC of 0.94 for their best method. We get a precision of 0.86 at the top 100 alerts and a ROC-AUC of 0.979. The two sets of numbers are not comparable. The data, the daily-window averaging, the card-level aggregation and the size of the test set (115 frauds) all differ, and we do not claim to outperform that work.
 
-\textbf{Limitations.} (i) One 48-hour public dataset with 115 test frauds: model comparisons have wide uncertainty. (ii) The review cost is assumed. (iii) Thresholds and calibrators use 44 validation frauds. (iv) Two daily cycles prevent separating drift from seasonality. (v) Anonymised features preclude explanation and segment or fairness analysis. (vi) The evasion test covers one feature. (vii) The label-delay simulation is simplified and short. (viii) Part of this dataset belongs to the data used in \cite{dalpozzolo2018realistic}, so it is not an independent check of that work.
+\textbf{Limitations.} (i) We use one 48-hour public dataset with 115 test frauds, so model comparisons carry wide uncertainty. (ii) The review cost is assumed. (iii) Thresholds and calibrators rest on 44 validation frauds. (iv) Two daily cycles make it impossible to separate drift from seasonality. (v) Anonymised features rule out explanation, segment analysis and fairness analysis. (vi) The evasion test covers only one feature. (vii) The label-delay simulation is simplified and short. (viii) Part of this dataset overlaps with the data used in \cite{dalpozzolo2018realistic}, so it is not an independent check of that work.
 
-\textbf{Practical guidance.} Report PR-based and budget-based metrics, not accuracy or ROC-AUC alone; prefer a fixed alert budget or a threshold validated across several windows when review cost is high; recalibrate class-weighted scores before using them as probabilities; and treat shift statistics as triggers for investigation.
+\textbf{Practical guidance.} Report precision--recall and budget-based metrics, not accuracy or ROC-AUC alone. When review cost is high, prefer a fixed alert budget, or a threshold validated across several windows. Recalibrate class-weighted scores before reading them as probabilities. Treat shift statistics as a reason to investigate, not as a verdict.
 
 \section{Conclusion}
-On this benchmark, supervised detectors stop most fraud amount at a small review budget, but model-family differences are within sampling noise, cost-tuned thresholds are fragile when validation frauds are few, class-weighted scores need recalibration, and drift and evasion conclusions are limited by dataset size and duration. The main contributions are the protocol and the stated limits. Future work includes label-delay simulation with the feedback/delayed split, longer horizons and card-level data.
+On this benchmark, supervised detectors stop most of the fraud amount with a small review budget. Differences between model families are within sampling noise, cost-tuned thresholds are fragile when the validation set has few frauds, and class-weighted scores need recalibration. The size and duration of the dataset limit what we can say about drift and evasion. The main contributions are the protocol and the stated limits. Future work includes simulating label delay with the feedback and delayed split, longer time horizons, and card-level data.
 
 \section*{Reproducibility}
-Code, results, model card and a pinned environment (Python 3.12.3; numpy 1.26.4, pandas 2.2.3, scipy 1.15.2, scikit-learn 1.6.1, xgboost 2.1.3) are in the project repository (github.com/shaifaliverma99/fraud-analytics). Re-running all scripts from a fresh clone reproduced every results file exactly in our environment.
+The code, results, model card and a pinned environment (Python 3.12.3; numpy 1.26.4, pandas 2.2.3, scipy 1.15.2, scikit-learn 1.6.1, xgboost 2.1.3) are in the project repository (github.com/shaifaliverma99/fraud-analytics). In our environment, re-running all scripts from a fresh clone reproduced every results file exactly.
 
 \section*{Acknowledgment}
 [State any AI-assistance and funding disclosure required by your institution.]
