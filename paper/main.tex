@@ -19,7 +19,7 @@ Graphic Era University, Dehradun, India\\[0pt]
 \maketitle
 
 \begin{abstract}
-How well a card-fraud detector appears to work depends heavily on how it is tested. We build a small, reproducible pipeline on the public ULB card-transaction data (284,807 transactions over 48 h, 492 frauds), with a time-ordered split, thresholds chosen on a later validation window, and business-cost metrics. Supervised models clearly beat an unsupervised Isolation Forest (test PR-AUC 0.79 and 0.73 against 0.035). The gap between XGBoost and logistic regression is small: a paired bootstrap on 115 test frauds gives a PR-AUC difference of 0.055 (95\% CI 0.004 to 0.115), with no separation on ROC-AUC or recall. A net-savings-optimal threshold chosen on 44 validation frauds holds up only for review costs up to about 25, and a rolling-window repeat on four folds shows alert counts that vary widely and can fall to zero at high cost. Class weighting inflates predicted probabilities (mean 0.0020 against a prevalence of 0.0012); Platt scaling lowers the Brier score from 0.00052 to 0.00040 without changing the ranking. Feature-shift statistics flag 8--11 of 29 features from 24 h onward, but two daily cycles cannot separate drift from time-of-day effects. Scaling down fraud amounts does not reduce recall in a single-feature test. We state the limits of each result and release code and a pinned environment.
+How well a card-fraud detector appears to work depends heavily on how it is tested. We build a small, reproducible pipeline on the public ULB card-transaction data (284,807 transactions over 48 h, 492 frauds), with a time-ordered split, thresholds chosen on a later validation window, and business-cost metrics. Supervised models clearly beat an unsupervised Isolation Forest (test PR-AUC 0.79 and 0.73 against 0.035). The gap between XGBoost and logistic regression is small: a paired bootstrap on 115 test frauds gives a PR-AUC difference of 0.055 (95\% CI 0.004 to 0.115), with no separation on ROC-AUC or recall, and a random forest scores slightly higher than XGBoost (PR-AUC 0.81), so no single model family is clearly best. A net-savings-optimal threshold chosen on 44 validation frauds holds up only for review costs up to about 25, and a rolling-window repeat on four folds shows alert counts that vary widely and can fall to zero at high cost. Class weighting inflates predicted probabilities (mean 0.0020 against a prevalence of 0.0012); Platt scaling lowers the Brier score from 0.00052 to 0.00040 without changing the ranking. Feature-shift statistics flag 8--11 of 29 features from 24 h onward, but two daily cycles cannot separate drift from time-of-day effects. Scaling down fraud amounts does not reduce recall in a single-feature test. We state the limits of each result and release code and a pinned environment.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -100,6 +100,25 @@ Metric & XGBoost & LogReg & Difference & 95\% CI \\
 PR-AUC & 0.789 & 0.734 & 0.055 & [0.004, 0.115] \\
 ROC-AUC & 0.978 & 0.975 & 0.003 & [$-$0.007, 0.014] \\
 Recall@0.5\% & 0.826 & 0.844 & $-$0.017 & [$-$0.047, 0.000] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We also ran three further baselines on the same split (Table~\ref{tab:more}): a random forest, histogram gradient boosting, and random undersampling at 1:10 before logistic regression or XGBoost. The random forest has the highest mean PR-AUC (0.809 against 0.794); the paired bootstrap against XGBoost seed 0 gives a difference of 0.025 (95\% CI 0.009 to 0.044), although its ROC-AUC is lower (0.955). Histogram gradient boosting and XGBoost with undersampling are not detectably different from the main XGBoost, and logistic regression with undersampling is much worse and unstable across seeds (PR-AUC 0.60, standard deviation 0.13), so undersampling did not help here. We did not select among these models on validation, and with 115 test frauds we do not claim the random forest is the better detector.
+
+\begin{table}[t]
+\caption{Further baselines (test; 5-seed mean). Difference: PR-AUC minus XGBoost seed 0, paired bootstrap with 500 resamples.}
+\label{tab:more}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccc}
+\toprule
+Model & PR-AUC & ROC-AUC & Diff. [95\% CI] \\
+\midrule
+XGBoost (main) & 0.794 & 0.979 & -- \\
+Random forest & 0.809 & 0.955 & 0.025 [0.009, 0.044] \\
+Hist. GB & 0.763 & 0.967 & $-$0.014 [$-$0.041, 0.010] \\
+XGB + undersamp. & 0.777 & 0.979 & $-$0.019 [$-$0.049, 0.003] \\
+LogReg + undersamp. & 0.600 & 0.978 & $-$0.406 [$-$0.470, $-$0.317] \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -232,7 +251,7 @@ Adversarial training & 0.826 & 0.838 & 0.864 \\
 \section{Discussion and Threats to Validity}
 \textbf{Relation to prior reports.} For orientation only: \cite{dalpozzolo2018realistic} report $P_k$ of 0.75--0.77 at $k{=}100$ (daily windows, proprietary data) and an AUC of 0.94 for their best method. We get a precision of 0.86 at the top 100 alerts and a ROC-AUC of 0.979. The two sets of numbers are not comparable. The data, the daily-window averaging, the card-level aggregation and the size of the test set (115 frauds) all differ, and we do not claim to outperform that work.
 
-\textbf{Limitations.} (i) We use one 48-hour public dataset with 115 test frauds, so model comparisons carry wide uncertainty; the paired bootstrap treats transactions as independent and uses one XGBoost seed, and the rolling folds overlap. (ii) The review cost is assumed. (iii) Thresholds and calibrators rest on 44 validation frauds. (iv) Two daily cycles make it impossible to separate drift from seasonality. (v) Anonymised features rule out explanation, segment analysis and fairness analysis. (vi) The evasion test covers only one feature. (vii) The label-delay simulation is simplified and short. (viii) Part of this dataset overlaps with the data used in \cite{dalpozzolo2018realistic}, so it is not an independent check of that work.
+\textbf{Limitations.} (i) We use one 48-hour public dataset with 115 test frauds, so model comparisons carry wide uncertainty; the paired bootstrap treats transactions as independent and uses one XGBoost seed, and the rolling folds overlap. (ii) The review cost is assumed, and we did not run SMOTE or a second dataset. (iii) Thresholds and calibrators rest on 44 validation frauds. (iv) Two daily cycles make it impossible to separate drift from seasonality. (v) Anonymised features rule out explanation, segment analysis and fairness analysis. (vi) The evasion test covers only one feature. (vii) The label-delay simulation is simplified and short. (viii) Part of this dataset overlaps with the data used in \cite{dalpozzolo2018realistic}, so it is not an independent check of that work.
 
 \textbf{Practical guidance.} Report precision--recall and budget-based metrics, not accuracy or ROC-AUC alone. Validate the alert threshold across several windows, and expect it to be unreliable at high review cost; a fixed alert budget gives predictable workload but ignores cost and produced large net losses at high cost in our test. Recalibrate class-weighted scores before reading them as probabilities. Treat shift statistics as a reason to investigate, not as a verdict.
 

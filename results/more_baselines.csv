@@ -1,0 +1,6 @@
+model,pr_auc,pr_auc_sd,roc_auc,recall_0p5,diff_vs_xgb_seed0,diff_ci_lo,diff_ci_hi
+xgboost (main),0.7935,0.0043,0.9786,0.8365,,,
+random forest,0.8087,0.0028,0.9546,0.8487,0.025,0.0094,0.0442
+hist grad. boosting,0.7634,0.0123,0.9674,0.8104,-0.0135,-0.0406,0.0101
+xgboost + undersampling,0.7772,0.0143,0.9791,0.8365,-0.0191,-0.0485,0.0026
+logreg + undersampling,0.6,0.1281,0.9777,0.8435,-0.406,-0.4702,-0.3172

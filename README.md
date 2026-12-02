@@ -144,8 +144,12 @@ Fill in the placeholders in the paper; read the cited papers and confirm the dat
     python scripts/precision_at_k.py
     python scripts/paired_bootstrap.py      # paired bootstrap, XGBoost vs logistic regression
     python scripts/rolling_threshold.py     # rolling-window threshold test
+    python scripts/more_baselines.py        # random forest, HGB, undersampling baselines (slow: about 30+ min)
     python scripts/build_dashboard.py   # writes dashboard/index.html (self-contained)
 
 ## Paired bootstrap and rolling-window threshold test
 - `scripts/paired_bootstrap.py` -> `results/paired_bootstrap.csv`: XGBoost minus logistic regression on the same test transactions (2,000 resamples). PR-AUC difference 0.055 (95% CI 0.004 to 0.115); ROC-AUC and recall at 0.5% are not distinguishable. Treats transactions as independent; one XGBoost seed.
 - `scripts/rolling_threshold.py` -> `results/rolling_threshold.csv`, `results/rolling_threshold_raw.csv`: four sliding folds (8 h validation, 8 h test). Tuned-threshold alert counts swing widely and can reach zero at high review cost; a fixed 0.5% budget loses money at high cost. Folds overlap, so they are not independent.
+
+## Further baselines (`scripts/more_baselines.py` -> `results/more_baselines.csv`)
+Same temporal split, 5 seeds. Random forest PR-AUC 0.809 (ROC-AUC 0.955) vs XGBoost 0.794; paired bootstrap difference +0.025 (95% CI 0.009 to 0.044). Histogram gradient boosting 0.763 and XGBoost with 1:10 undersampling 0.777 are not detectably different from XGBoost; logistic regression with undersampling is much worse (0.600, sd 0.13). Models were not selected on validation. SMOTE and a second dataset were not run.
