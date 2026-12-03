@@ -148,6 +148,7 @@ Fill in the placeholders in the paper; read the cited papers and confirm the dat
     python scripts/smote_baseline.py        # SMOTE baselines
     python scripts/feedback_delay.py        # simulated feedback + delayed-sample aggregation (base-paper strategy)
     python scripts/ensemble.py              # pre-specified ensemble, chosen on validation
+    python scripts/training_length.py       # training-length sweep (rounds / trees / solver iterations)
     python scripts/build_dashboard.py   # writes dashboard/index.html (self-contained)
 
 ## Paired bootstrap and rolling-window threshold test
@@ -165,3 +166,6 @@ Simulation after Dal Pozzolo et al. (2018) on the public data: 6 h rounds from 1
 
 ## Ensemble check (`scripts/ensemble.py` -> `results/ensemble.csv`)
 Rank-average of XGBoost + random forest + logistic regression, fixed in advance and selected on validation: test PR-AUC 0.807 vs 0.789 for XGBoost (seed 0). Single seed, no significance test. Validation ranks logistic regression first and test ranks the random forest first, so single-model rankings are unstable.
+
+## Training-length sweep (`scripts/training_length.py` -> `results/training_length.csv`)
+Boosting rounds, trees and solver iterations up to 1,000 (seed 0), chosen on validation, never on test. XGBoost test PR-AUC 0.784 (100 rounds), 0.789 (300), 0.795 (600), 0.796 (1,000); histogram boosting 0.766 to 0.790 and still rising; random forest flat at about 0.812; logistic regression converged by 100 iterations. No meaningful gain from training longer.
