@@ -146,6 +146,7 @@ Fill in the placeholders in the paper; read the cited papers and confirm the dat
     python scripts/rolling_threshold.py     # rolling-window threshold test
     python scripts/more_baselines.py        # random forest, HGB, undersampling baselines (slow: about 30+ min)
     python scripts/smote_baseline.py        # SMOTE baselines
+    python scripts/feedback_delay.py        # simulated feedback + delayed-sample aggregation (base-paper strategy)
     python scripts/build_dashboard.py   # writes dashboard/index.html (self-contained)
 
 ## Paired bootstrap and rolling-window threshold test
@@ -157,3 +158,6 @@ Same temporal split, 5 seeds. Random forest PR-AUC 0.809 (ROC-AUC 0.955) vs XGBo
 
 ## SMOTE baseline (`scripts/smote_baseline.py` -> `results/smote_baseline.csv`)
 Own minimal SMOTE (imbalanced-learn is not in the pinned environment), 10% synthetic-to-real ratio. XGBoost + SMOTE PR-AUC 0.768, logistic regression + SMOTE 0.704, both below the main XGBoost (0.794). `scripts/make_protocol_figure.py` draws `paper/figures/protocol.pdf`.
+
+## Feedback and delayed-sample aggregation (`scripts/feedback_delay.py` -> `results/feedback_delay.csv`)
+Simulation after Dal Pozzolo et al. (2018) on the public data: 6 h rounds from 18 h, delayed classifier W (labels older than 6 h), feedback classifier F (labelled top-100 alerts of earlier rounds, simulated), aggregate AW. Result: AW Pk 0.452 / PR-AUC 0.772 vs W 0.450 / 0.776 vs no-delay upper bound 0.453 / 0.787; F alone 0.410 / 0.714. No gain from aggregation in this setting. Feedback is simulated; delay and horizon are short; Pk at k=100 has per-round ceilings of 0.27 to 0.69; card precision is not computable.

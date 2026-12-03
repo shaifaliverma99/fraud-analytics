@@ -1,0 +1,6 @@
+method,Pk,pr_auc,rounds
+AW (prob. average),0.452,0.772,5
+AW (rank average),0.452,0.772,5
+F (feedback only),0.41,0.714,4
+"Full (no delay, upper bound)",0.453,0.787,5
+W (delayed only),0.45,0.776,5
