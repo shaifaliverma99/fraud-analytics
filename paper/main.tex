@@ -6,20 +6,25 @@
 \usepackage{booktabs}
 \usepackage{url}
 \usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 
 \begin{document}
 
 \title{Time-Ordered, Cost-Aware Evaluation of Card-Fraud Detectors: Threshold Instability, Calibration and Drift on a Public Benchmark}
 
 \author{\IEEEauthorblockN{Shaifali Verma}
-\IEEEauthorblockA{Department of Computer Science and Engineering\\[0pt]
-Graphic Era University, Dehradun, India\\[0pt]
-{shaifaliverma1052@gmail.com}}}
+\IEEEauthorblockA{\textit{Department of Computer Science and Engineering} \\
+\textit{Graphic Era University}\\
+Dehradun, India \\
+shaifaliverma1052@gmail.com}}
 
 \maketitle
 
 \begin{abstract}
-How well a card-fraud detector appears to work depends heavily on how it is tested. We build a small, reproducible pipeline on the public ULB card-transaction data (284,807 transactions over 48 h, 492 frauds), with a time-ordered split, thresholds chosen on a later validation window, and business-cost metrics. Supervised models clearly beat an unsupervised Isolation Forest (test PR-AUC 0.79 and 0.73 against 0.035). The gap between XGBoost and logistic regression is small: a paired bootstrap on 115 test frauds gives a PR-AUC difference of 0.055 (95\% CI 0.004 to 0.115), with no separation on ROC-AUC or recall, and a random forest scores slightly higher than XGBoost (PR-AUC 0.81), so no single model family is clearly best. A net-savings-optimal threshold chosen on 44 validation frauds holds up only for review costs up to about 25, and a rolling-window repeat on four folds shows alert counts that vary widely and can fall to zero at high cost. Class weighting inflates predicted probabilities (mean 0.0020 against a prevalence of 0.0012); Platt scaling lowers the Brier score from 0.00052 to 0.00040 without changing the ranking. Feature-shift statistics flag 8--11 of 29 features from 24 h onward, but two daily cycles cannot separate drift from time-of-day effects. Scaling down fraud amounts does not reduce recall in a single-feature test. We state the limits of each result and release code and a pinned environment.
+How well a card-fraud detector appears to work depends heavily on how it is tested. We build a small, reproducible pipeline on the public ULB card-transaction data (284,807 transactions over 48 h, 492 frauds), with a time-ordered split, thresholds chosen on a later validation window, and business-cost metrics. Supervised models clearly beat an unsupervised Isolation Forest (test precision--recall area under the curve, PR-AUC, 0.79 and 0.73 against 0.035). The gap between XGBoost and logistic regression is small: a paired bootstrap on 115 test frauds gives a PR-AUC difference of 0.055 (95\% confidence interval 0.004 to 0.115), with no separation on ROC-AUC (area under the ROC curve) or recall, and a random forest scores slightly higher than XGBoost (PR-AUC 0.81), so no single model family is clearly best. A net-savings-optimal threshold chosen on 44 validation frauds holds up only for review costs up to about 25, and a rolling-window repeat on four folds shows alert counts that vary widely and can fall to zero at high cost. Class weighting inflates predicted probabilities (mean 0.0020 against a prevalence of 0.0012); Platt scaling lowers the Brier score from 0.00052 to 0.00040 without changing the ranking. Feature-shift statistics flag 8--11 of 29 features from 24 h onward, but two daily cycles cannot separate drift from time-of-day effects. Scaling down fraud amounts does not reduce recall in a single-feature test. We state the limits of each result and release code and a pinned environment.
 \end{abstract}
 
 \begin{IEEEkeywords}
