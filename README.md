@@ -145,6 +145,7 @@ Fill in the placeholders in the paper; read the cited papers and confirm the dat
     python scripts/paired_bootstrap.py      # paired bootstrap, XGBoost vs logistic regression
     python scripts/rolling_threshold.py     # rolling-window threshold test
     python scripts/more_baselines.py        # random forest, HGB, undersampling baselines (slow: about 30+ min)
+    python scripts/smote_baseline.py        # SMOTE baselines
     python scripts/build_dashboard.py   # writes dashboard/index.html (self-contained)
 
 ## Paired bootstrap and rolling-window threshold test
@@ -153,3 +154,6 @@ Fill in the placeholders in the paper; read the cited papers and confirm the dat
 
 ## Further baselines (`scripts/more_baselines.py` -> `results/more_baselines.csv`)
 Same temporal split, 5 seeds. Random forest PR-AUC 0.809 (ROC-AUC 0.955) vs XGBoost 0.794; paired bootstrap difference +0.025 (95% CI 0.009 to 0.044). Histogram gradient boosting 0.763 and XGBoost with 1:10 undersampling 0.777 are not detectably different from XGBoost; logistic regression with undersampling is much worse (0.600, sd 0.13). Models were not selected on validation. SMOTE and a second dataset were not run.
+
+## SMOTE baseline (`scripts/smote_baseline.py` -> `results/smote_baseline.csv`)
+Own minimal SMOTE (imbalanced-learn is not in the pinned environment), 10% synthetic-to-real ratio. XGBoost + SMOTE PR-AUC 0.768, logistic regression + SMOTE 0.704, both below the main XGBoost (0.794). `scripts/make_protocol_figure.py` draws `paper/figures/protocol.pdf`.
