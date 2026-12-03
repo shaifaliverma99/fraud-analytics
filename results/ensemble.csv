@@ -1,0 +1,6 @@
+model,val_pr_auc,test_pr_auc,test_roc_auc,test_recall_0p5
+xgboost,0.8072,0.7889,0.9783,0.8261
+random forest,0.7673,0.8139,0.9658,0.8522
+logreg,0.8131,0.7337,0.9754,0.8435
+xgb+rf (rank avg),0.8013,0.8041,0.9803,0.8435
+xgb+rf+logreg (rank avg),0.814,0.8066,0.9813,0.8522
