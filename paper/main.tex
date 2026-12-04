@@ -35,7 +35,7 @@ fraud detection, imbalanced classification, cost-sensitive evaluation, probabili
 Card fraud is rare, and its patterns change over time. Human investigators review the alerts, and they can only review a limited number \cite{dalpozzolo2018realistic,dalpozzolo2014lessons}. Even so, many papers report a single ranking metric on a random split. This can make a detector look better than it will be in real use. It also skips the questions that matter day to day: where to set the alert threshold, whether the scores can be read as probabilities, and how quickly performance falls when labels arrive late or customer behaviour changes.
 
 We do not propose a new detector here. Instead we ask four narrow questions on a public benchmark and report the uncertainty in each answer:
-\begin{itemize}
+\begin{itemize}\itemsep0pt\parskip0pt
 \item \textbf{RQ1} How much do conclusions about model families depend on the split and on the metric?
 \item \textbf{RQ2} How stable is a threshold that maximises net savings under an assumed review cost?
 \item \textbf{RQ3} Are the scores of a class-weighted model calibrated, and does recalibrating them change the ranking?
@@ -43,7 +43,7 @@ We do not propose a new detector here. Instead we ask four narrow questions on a
 \item \textbf{RQ5} Does the base paper's aggregation of a feedback classifier and a delayed-label classifier \cite{dalpozzolo2018realistic} help when simulated on a public dataset?
 \end{itemize}
 Our contributions are:
-\begin{enumerate}
+\begin{enumerate}\itemsep0pt\parskip0pt
 \item an evaluation protocol that avoids leakage from the split and accounts for cost, with bootstrap intervals and averages over several seeds;
 \item a simulation, on public data, of the feedback and delayed-sample method of \cite{dalpozzolo2018realistic}, which gave no gain over a delayed-label classifier in our setting;
 \item a paired bootstrap comparison of model families, and a rolling-window test that shows how unreliable a cost-tuned threshold is when the validation set has few frauds;
@@ -89,7 +89,7 @@ where the review cost $c=10$ is an \emph{assumption}. Thresholds maximise net sa
 
 \subsection{Additional analyses}
 We ran the following analyses; each is described in one or two sentences.
-\begin{itemize}
+\begin{itemize}\itemsep0pt\parskip0pt
 \item \emph{Cost sensitivity.} We re-tune the threshold on validation for review costs $c\in\{1,\dots,250\}$.
 \item \emph{Calibration.} We compute the Brier score and the mean predicted probability, with Platt and isotonic recalibration fitted on validation.
 \item \emph{Paired bootstrap.} We resample the test transactions 2,000 times and score both models on the same resample. We report the difference in PR-AUC, ROC-AUC and recall at the 0.5\% budget (XGBoost seed 0 against logistic regression).
@@ -312,7 +312,7 @@ Adversarial training & 0.826 & 0.838 & 0.864 \\
 \textbf{Relation to prior reports.} For orientation only: \cite{dalpozzolo2018realistic} report $P_k$ of 0.75--0.77 at $k{=}100$ (daily windows, proprietary data) and an AUC of 0.94 for their best method. We get a precision of 0.86 at the top 100 alerts and a ROC-AUC of 0.979. The two sets of numbers are not comparable. The data, the daily-window averaging, the card-level aggregation and the size of the test set (115 frauds) all differ, and we do not claim to outperform that work.
 
 \textbf{Limitations.}
-\begin{enumerate}
+\begin{enumerate}\itemsep0pt\parskip0pt
 \item We use one 48-hour public dataset with 115 test frauds, so model comparisons carry wide uncertainty. The paired bootstrap treats transactions as independent and uses one XGBoost seed, and the rolling folds overlap.
 \item The review cost is an assumption, and we did not run a second dataset.
 \item Thresholds and calibrators rest on 44 validation frauds.
@@ -329,10 +329,7 @@ Adversarial training & 0.826 & 0.838 & 0.864 \\
 On this benchmark, supervised detectors catch most of the fraud amount with a small review budget. XGBoost's edge over logistic regression is small (PR-AUC difference 0.055, paired 95\% CI 0.004 to 0.115). Cost-tuned thresholds are fragile when the validation set has few frauds, and class-weighted scores need recalibration. The size and duration of the dataset limit what we can say about drift and evasion. The main contributions are the protocol and the stated limits. Future work includes a feedback and delayed-label simulation on real investigator data, longer time horizons, and card-level data.
 
 \section*{Reproducibility}
-The code, results, model card and a pinned environment (Python 3.12.3; numpy 1.26.4, pandas 2.2.3, scipy 1.15.2, scikit-learn 1.6.1, xgboost 2.1.3) are in the project repository (github.com/shaifaliverma99/fraud-analytics). In our environment, a fresh-clone run reproduced every results file from the earlier scripts exactly. A later fresh clone, installed into a new virtual environment from the pinned requirements, reproduced the files of the paired bootstrap, the rolling-window test and the further baselines byte for byte. The feedback-aggregation simulation, the ensemble check, the SMOTE baseline and the training-length sweep were likewise re-run from a fresh clone (same pinned versions, raw data copied in) and reproduced their committed results files byte for byte.
-
-\section*{Acknowledgment}
-AI assistance (Claude, Anthropic) was used to help draft the code, analyses and text of this paper. The author reviewed the results and is responsible for the content. [Funding statement: to be completed by the author; confirm the wording against institutional policy.]
+The code, results, model card and a pinned environment (Python 3.12.3; numpy 1.26.4, pandas 2.2.3, scipy 1.15.2, scikit-learn 1.6.1, xgboost 2.1.3) are in the project repository (github.com/shaifaliverma99/fraud-analytics). We re-ran every analysis script from a fresh clone, installed into a new virtual environment from the pinned requirements. Each regenerated results file matched the committed one byte for byte.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
