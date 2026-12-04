@@ -352,9 +352,6 @@ Adversarial training & 0.826 & 0.838 & 0.864 \\
 \section{Conclusion}
 On this benchmark, supervised detectors catch most of the fraud amount with a small review budget. XGBoost's edge over logistic regression is small (PR-AUC difference 0.055, paired 95\% CI 0.004 to 0.115). Cost-tuned thresholds are fragile when the validation set has few frauds, and class-weighted scores need recalibration. The size and duration of the dataset limit what we can say about drift and evasion. The main contributions are the protocol and the stated limits. Future work includes a feedback and delayed-label simulation on real investigator data, longer time horizons, and card-level data.
 
-\section*{Reproducibility}
-The code, results, model card and a pinned environment (Python 3.12.3; numpy 1.26.4, pandas 2.2.3, scipy 1.15.2, scikit-learn 1.6.1, xgboost 2.1.3) are in the project repository (github.com/shaifaliverma99/fraud-analytics). We re-ran every analysis script from a fresh clone, installed into a new virtual environment from the pinned requirements. Each regenerated results file matched the committed one byte for byte.
-
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
 
