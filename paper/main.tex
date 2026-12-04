@@ -77,7 +77,7 @@ We split transactions by time: training before 28 h (153,944 rows, 333 frauds), 
 \end{figure}
 
 \subsection{Models}
-We use three models. Logistic regression has standardised inputs and balanced class weights. XGBoost \cite{chen2016xgboost} has 300 trees, depth 4, learning rate 0.05, subsample and column sample of 0.8, and a positive-class weight of 20; we run it with 5 seeds. Isolation Forest \cite{liu2008isolation} (200 trees, 5 seeds) serves as an unsupervised baseline.
+We use three models. Logistic regression has standardised inputs and balanced class weights; it is deterministic, so we run it once. XGBoost \cite{chen2016xgboost} has 300 trees, depth 4, learning rate 0.05, subsample and column sample of 0.8, and a positive-class weight of 20; we run it with 5 seeds. Isolation Forest \cite{liu2008isolation} (200 trees, 5 seeds) serves as an unsupervised baseline.
 
 \subsection{Metrics}
 We report PR-AUC (average precision) with a 95\% bootstrap interval from 500 resamples, ROC-AUC, recall at a fixed alert budget (the top 0.5\% of transactions), amount-weighted recall, and precision at the top $k$ alerts. Net savings is
@@ -103,7 +103,7 @@ We ran the following analyses; each is described in one or two sentences.
 
 \section{Results}
 \subsection{Model families and split (RQ1)}
-Table~\ref{tab:base} gives the test results. Both supervised models beat Isolation Forest by a wide margin. Its ROC-AUC (0.938) looks acceptable, but its PR-AUC is only 0.035. The separate bootstrap intervals for XGBoost and logistic regression overlap heavily. Both models are scored on the same transactions, so a paired bootstrap is the sharper test (Table~\ref{tab:pb}). It puts the PR-AUC difference at 0.055 (95\% CI 0.004 to 0.115). XGBoost's advantage is therefore detectable but small, and the lower end of the interval is close to zero. The XGBoost row of Table~\ref{tab:base} is a 5-seed mean (PR-AUC 0.793), whereas the paired test uses seed 0 (0.789). On ROC-AUC and on recall at the 0.5\% budget the interval includes zero. The bootstrap treats transactions as independent, which ignores dependence over time, and it uses one XGBoost seed. It probably understates the true uncertainty. The random-split control scores higher (0.849), but that gap is also within the interval width. We read it as a hint of optimism, not as an established effect.
+Table~\ref{tab:base} gives the test results. Both supervised models beat Isolation Forest by a wide margin. Its ROC-AUC (0.938) looks acceptable, but its PR-AUC is only 0.035. The separate bootstrap intervals for XGBoost and logistic regression overlap heavily. Both models are scored on the same transactions, so a paired bootstrap is the sharper test (Table~\ref{tab:pb}). It puts the PR-AUC difference at 0.055 (95\% CI 0.004 to 0.115). XGBoost's advantage is therefore detectable but small, and the lower end of the interval is close to zero. The XGBoost row of Table~\ref{tab:base} is a 5-seed mean (PR-AUC 0.793), whereas the paired test uses seed 0 (0.789). On ROC-AUC and on recall at the 0.5\% budget the interval includes zero. The bootstrap treats transactions as independent, which ignores dependence over time, and it uses one XGBoost seed. It probably understates the true uncertainty. Two checks (Table~\ref{tab:rev}) soften this: averaging five XGBoost seeds gives a PR-AUC difference of 0.062, with a 95\% interval of 0.009 to 0.121 when transactions are resampled independently and 0.003 to 0.127 when whole 1-hour blocks are resampled. The lower end stays close to zero. On recall at the 0.5\% budget the two models are 0.837 and 0.844, so there is no detectable XGBoost advantage there, but this is not evidence that they are equal. The random-split control scores higher (0.849), but that gap is also within the interval width. We read it as a hint of optimism, not as an established effect.
 
 \begin{table}[t]
 \caption{Test-period results (115 frauds). XGBoost and Isolation Forest: 5-seed mean. CI: 95\% bootstrap, seed 0.}
@@ -113,10 +113,10 @@ Table~\ref{tab:base} gives the test results. Both supervised models beat Isolati
 \toprule
 Model & PR-AUC [CI] & ROC-AUC & Rec.@0.5\% \\
 \midrule
-Logistic reg. & 0.734 [0.64, 0.82] & 0.975 & 0.84 \\
-XGBoost & 0.793 [0.71, 0.86]$^{\ast}$ & 0.979 & 0.84 \\
-Isolation Forest & 0.035 [0.03, 0.05] & 0.938 & 0.18 \\
-XGBoost, random split & 0.849 & 0.984 & 0.88 \\
+Logistic reg. & 0.734 [0.64, 0.82] & 0.975 & 0.844 \\
+XGBoost & 0.793 [0.71, 0.86]$^{\ast}$ & 0.979 & 0.837 \\
+Isolation Forest & 0.035 [0.03, 0.05] & 0.938 & 0.184 \\
+XGBoost, random split & 0.849 & 0.984 & 0.880 \\
 \bottomrule
 \multicolumn{4}{l}{\footnotesize $^{\ast}$Interval for seed 0 (PR-AUC 0.789).}
 \end{tabular}
@@ -164,11 +164,35 @@ LogReg + SMOTE & 0.704 & 0.973 & $-$0.086 [$-$0.143, $-$0.035] \\
 \end{tabular}
 \end{table}
 
-\subsection{Operating points (RQ1, RQ2)}
-Table~\ref{tab:cm} shows two ways of choosing the set of alerts. The threshold tuned on validation raises about 90 alerts and nearly all of them are correct (precision 0.90--0.92), but it misses 28--36\% of the frauds. A fixed 0.5\% budget catches about 84\% of the frauds, but four out of five alerts are false. Recall in Table~\ref{tab:cm} is the sensitivity; specificity is at least 0.9999 at the tuned threshold and about 0.996 at the 0.5\% budget. Accuracy is between 0.996 and 1.000 in every row, so it carries no information. XGBoost has a higher F1 at the tuned threshold (0.81 against 0.75), but that rests on 115 test frauds and a threshold chosen with 44 validation frauds, so we treat it as suggestive only. Precision at the top 100 alerts is 0.86 for XGBoost and 0.81 for logistic regression. With 115 frauds, precision at 200 alerts cannot exceed 0.575, and we observe 0.46.
+\subsection{Extra baselines and failure analysis}
+Choosing the regularisation strength $C$ of logistic regression on validation picks $C=1$, which is the default, so tuning does not change its test PR-AUC (0.734). Two simple rules score far lower (Table~\ref{tab:rev}). The best single feature on the training window, $V_{17}$, reaches PR-AUC 0.494, and ranking by \texttt{Amount} alone gives 0.002, which is about the fraud rate (0.0012). Of the 92,576 test rows, 310 have an exact copy in the training window, and none of them is a fraud, so exact duplicates do not leak fraud labels across the split.
+
+We also looked at the frauds missed at the validation-tuned threshold (5-seed mean score; 33 missed, 82 caught). The missed frauds have a higher median amount than the caught ones (17.39 against 2.00) and account for 5,662 of the 16,413 fraud amount, which is 34\%. Their median score is 0.017, and only 11 of the 33 score 0.1 or more. They are spread over the three 4-hour blocks of the test window (11, 13 and 9). In the standardised feature space they are not farther from the nearest training fraud than the caught frauds (median distance 4.96 against 5.88). So we find no evidence that the misses are a new kind of fraud, but 33 cases cannot support a firm conclusion.
 
 \begin{table}[t]
-\caption{Confusion matrix at two operating points (test; XGBoost is a 5-seed mean).}
+\caption{Reviewer-requested checks (test window). Intervals are for XGBoost (5-seed mean score) minus logistic regression in PR-AUC.}
+\label{tab:rev}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lc}
+\toprule
+Check & Value \\
+\midrule
+Tuned logistic regression, PR-AUC ($C=1$) & 0.734 \\
+Rule: best single feature ($V_{17}$), PR-AUC & 0.494 \\
+Rule: \texttt{Amount} only, PR-AUC & 0.002 \\
+XGBoost (5 seeds) $-$ logistic regression & 0.062 \\
+95\% CI, independent resampling & [0.009, 0.121] \\
+95\% CI, 1-hour block resampling & [0.003, 0.127] \\
+Test rows with exact copy in training (frauds) & 310 (0) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Operating points (RQ1, RQ2)}
+Table~\ref{tab:cm} shows two ways of choosing the set of alerts. The threshold tuned on validation raises 82 (logistic regression) to 90 (XGBoost) alerts and nearly all of them are correct (precision 0.90--0.92), but it misses 28--36\% of the frauds. A fixed 0.5\% budget catches about 84\% of the frauds, but four out of five alerts are false. Recall in Table~\ref{tab:cm} is the sensitivity; specificity is at least 0.9999 at the tuned threshold and about 0.996 at the 0.5\% budget. Accuracy is between 0.9958 and 0.9996 in every row, against 0.9988 for predicting no fraud, so it carries no information. XGBoost has a higher F1 at the tuned threshold (0.81 against 0.75), but that rests on 115 test frauds and a threshold chosen with 44 validation frauds, so we treat it as suggestive only. Precision at the top 100 alerts is 0.86 for XGBoost and 0.81 for logistic regression. With 115 frauds, precision at 200 alerts cannot exceed 0.575, and we observe 0.46.
+
+\begin{table}[t]
+\caption{Confusion matrix at two operating points (test; XGBoost counts are 5-seed means, and its precision and F1 are means of per-seed values, so they can differ slightly from values computed from the mean counts).}
 \label{tab:cm}
 \centering\small
 \begin{tabular}{llrrrccc}
@@ -313,7 +337,7 @@ Adversarial training & 0.826 & 0.838 & 0.864 \\
 
 \textbf{Limitations.}
 \begin{enumerate}\itemsep0pt\parskip0pt
-\item We use one 48-hour public dataset with 115 test frauds, so model comparisons carry wide uncertainty. The paired bootstrap treats transactions as independent and uses one XGBoost seed, and the rolling folds overlap.
+\item We use one 48-hour public dataset with 115 test frauds, so model comparisons carry wide uncertainty. The paired bootstrap treats transactions as independent and uses one XGBoost seed, and the rolling folds overlap, although a block bootstrap and five seeds give a similar interval.
 \item The review cost is an assumption, and we did not run a second dataset.
 \item Thresholds and calibrators rest on 44 validation frauds.
 \item Two daily cycles make it impossible to separate drift from daily patterns.

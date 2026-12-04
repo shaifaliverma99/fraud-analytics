@@ -169,3 +169,6 @@ Rank-average of XGBoost + random forest + logistic regression, fixed in advance 
 
 ## Training-length sweep (`scripts/training_length.py` -> `results/training_length.csv`)
 Boosting rounds, trees and solver iterations up to 1,000 (seed 0), chosen on validation, never on test. XGBoost test PR-AUC 0.784 (100 rounds), 0.789 (300), 0.795 (600), 0.796 (1,000); histogram boosting 0.766 to 0.790 and still rising; random forest flat at about 0.812; logistic regression converged by 100 iterations. No meaningful gain from training longer.
+
+## Reviewer-requested checks (`scripts/review_fixes.py` -> `results/review_fixes.csv`)
+Tuned logistic regression (C chosen on validation), two simple rule baselines, a 5-seed and 1-hour-block paired bootstrap of the XGBoost vs logistic-regression PR-AUC difference, a count of exact duplicates between train and test, and a failure analysis of frauds missed at the validation-tuned threshold. Run: `python scripts/review_fixes.py`. Not yet re-run from a fresh clone.

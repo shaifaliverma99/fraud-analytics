@@ -1,0 +1,24 @@
+,value
+test_rows_with_exact_copy_in_train,310
+test_frauds_with_exact_copy_in_train,0
+tuned_lr_C,1
+tuned_lr_val_pr_auc,0.8131
+tuned_lr_test_pr_auc,0.7337
+rule_best_single_feature,V17
+rule_single_feature_test_pr_auc,0.494
+rule_amount_test_pr_auc,0.0017
+xgb5_minus_lr_pr_auc,0.0616
+ci_iid,"[0.0093, 0.1205]"
+ci_time_block_1h,"[0.0034, 0.1265]"
+failure_thr,0.9077
+missed,33
+caught,82
+amount_median_missed,17.39
+amount_median_caught,2.0
+amount_missed_total,5661.7
+amount_caught_total,10751.53
+score_median_missed,0.0169
+missed_with_score_ge_0.1,11
+hour_missed,"[11, 13, 9]"
+nn_dist_train_fraud_missed_median,4.96
+nn_dist_train_fraud_caught_median,5.88
