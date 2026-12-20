@@ -96,3 +96,11 @@ Hardware and run times are not yet stated in the paper (the slowest existing scr
 - Smoke-tested on a toy file reshaped from ULB (scratch only): dev and final stages run in about 20 s each, ID-like columns are excluded, the final-stage lock refuses a second run, a wrong CSV fails the schema check. One bug found and fixed (XGBoost `n_jobs=-1` oversubscribed a 224-core machine; now capped at 8).
 - **No IEEE-CIS result exists.** Data must be downloaded by the authors from Kaggle (account and competition rules). Toy numbers must never be reported.
 - Closes issue 2 (second dataset) only once the final stage has been run and reported as pre-specified.
+
+## 9. Reference verification (2026-12-20, fourth pass)
+Checked all 16 entries in `paper/refs.bib`.
+- 11 entries with a DOI match Crossref on title, year, volume and pages (script: Crossref REST API, brace-aware BibTeX parser). One apparent flag, Gama 2014 "Art. 44" vs Crossref "1-37", is not an error: it is article 44 of 37 pages.
+- Elkan 2001: pages 973--977 match the official IJCAI proceedings page; some listings give 973--978, so confirm against the printed first page before submission.
+- Nguyen 2022 (PMLR 151, pp. 10067--10077), Le Borgne et al. handbook (authors, year, publisher, "preliminary version"), Uddin 2026 (arXiv:2604.14231) confirmed by web search or the arXiv abstract page.
+- Entry key `lebichot2020domain` carries year 2019, which is correct (Crossref 2019); only the key name is old.
+- STILL NOT VERIFIED: whether each cited paper supports the specific claim made about it. Only Dal Pozzolo 2018 was read against its claims; Sang 2026 and Uddin 2026 were read at abstract level only. This is the remaining open part of issue 11.
