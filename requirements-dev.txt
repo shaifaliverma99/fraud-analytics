@@ -1,0 +1,7 @@
+-r requirements-app.txt
+pytest==8.1.1
+httpx==0.28.1
+scikit-learn==1.6.1     # ml/build_artifacts.py and the research scripts
+scipy==1.15.2
+matplotlib
+playwright              # ml/ui_check.py screenshots (python -m playwright install chromium)

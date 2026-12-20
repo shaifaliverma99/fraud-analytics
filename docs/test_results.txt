@@ -1,0 +1,38 @@
+================================================================================= test session starts =================================================================================
+platform linux -- Python 3.12.3, pytest-8.1.1, pluggy-1.6.0 -- /workspace/shaifali/fraud-analytics/.venv-app/bin/python
+hypothesis profile 'default' -> database=DirectoryBasedExampleDatabase(PosixPath('/workspace/shaifali/fraud-analytics/.hypothesis/examples'))
+rootdir: /workspace/shaifali/fraud-analytics
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.10.0, xdist-3.8.0, xdoctest-1.0.2, flakefinder-1.1.0, hypothesis-6.130.8, rerunfailures-15.1, shard-0.1.2
+collecting ... collected 26 items
+Running 26 items in this shard: tests/test_api.py::test_health_and_model_info, tests/test_api.py::test_dashboard_and_security_headers, tests/test_api.py::test_single_prediction_on_known_fraud_and_legitimate, tests/test_api.py::test_api_scores_equal_direct_model_scores, tests/test_api.py::test_persist_false_does_not_store, tests/test_api.py::test_single_prediction_validation_errors, tests/test_api.py::test_bulk_upload_counts_and_report, tests/test_api.py::test_bulk_accepts_case_insensitive_headers_and_ids, tests/test_api.py::test_bulk_error_handling, tests/test_api.py::test_transactions_listing_filters_sort_and_pagination, tests/test_api.py::test_explain_endpoint, tests/test_api.py::test_overview_numbers_come_from_stored_rows, tests/test_api.py::test_empty_database_endpoints_do_not_fail, tests/test_api.py::test_api_key_required_when_configured, tests/test_api.py::test_rate_limit, tests/test_api.py::test_unhandled_errors_do_not_leak_details, tests/test_api.py::test_persistence_survives_restart, tests/test_api.py::test_logs_do_not_contain_transaction_data, tests/test_api.py::test_performance_single_and_batch, tests/test_model_and_artifacts.py::test_model_loads_with_expected_features, tests/test_model_and_artifacts.py::test_scores_are_probabilities_and_monotone_levels, tests/test_model_and_artifacts.py::test_calibration_is_monotone_in_raw_score, tests/test_model_and_artifacts.py::test_shap_contributions_sum_to_the_model_margin, tests/test_model_and_artifacts.py::test_out_of_range_input_gets_a_warning, tests/test_model_and_artifacts.py::test_metrics_artifact_is_internally_consistent, tests/test_model_and_artifacts.py::test_model_reproduces_the_model_card_on_the_test_window
+tests/test_api.py::test_health_and_model_info PASSED
+tests/test_api.py::test_dashboard_and_security_headers PASSED
+tests/test_api.py::test_single_prediction_on_known_fraud_and_legitimate PASSED
+tests/test_api.py::test_api_scores_equal_direct_model_scores PASSED
+tests/test_api.py::test_persist_false_does_not_store PASSED
+tests/test_api.py::test_single_prediction_validation_errors PASSED
+tests/test_api.py::test_bulk_upload_counts_and_report PASSED
+tests/test_api.py::test_bulk_accepts_case_insensitive_headers_and_ids PASSED
+tests/test_api.py::test_bulk_error_handling PASSED
+tests/test_api.py::test_transactions_listing_filters_sort_and_pagination PASSED
+tests/test_api.py::test_explain_endpoint PASSED
+tests/test_api.py::test_overview_numbers_come_from_stored_rows PASSED
+tests/test_api.py::test_empty_database_endpoints_do_not_fail PASSED
+tests/test_api.py::test_api_key_required_when_configured PASSED
+tests/test_api.py::test_rate_limit PASSED
+tests/test_api.py::test_unhandled_errors_do_not_leak_details PASSED
+tests/test_api.py::test_persistence_survives_restart PASSED
+tests/test_api.py::test_logs_do_not_contain_transaction_data PASSED
+tests/test_api.py::test_performance_single_and_batch 
+performance: single p95 22 ms; 10,000-row batch 1.54 s
+PASSED
+tests/test_model_and_artifacts.py::test_model_loads_with_expected_features PASSED
+tests/test_model_and_artifacts.py::test_scores_are_probabilities_and_monotone_levels PASSED
+tests/test_model_and_artifacts.py::test_calibration_is_monotone_in_raw_score PASSED
+tests/test_model_and_artifacts.py::test_shap_contributions_sum_to_the_model_margin PASSED
+tests/test_model_and_artifacts.py::test_out_of_range_input_gets_a_warning PASSED
+tests/test_model_and_artifacts.py::test_metrics_artifact_is_internally_consistent PASSED
+tests/test_model_and_artifacts.py::test_model_reproduces_the_model_card_on_the_test_window PASSED
+=========================================================================== 26 passed, 1 warning in 12.01s ============================================================================

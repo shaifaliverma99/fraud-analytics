@@ -1,0 +1,6 @@
+{
+  "high": 0.3584372877115336,
+  "medium": 0.005606065704487263,
+  "medium_rule": "top 0.5% of validation window by calibrated probability",
+  "high_rule": "cost-tuned on validation (assumed review cost 10)"
+}

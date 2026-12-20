@@ -1,0 +1,147 @@
+[
+ {
+  "feature": "V14",
+  "mean_abs_shap": 1.3832024335861206,
+  "mean_abs_shap_frauds": 4.260297775268555
+ },
+ {
+  "feature": "V4",
+  "mean_abs_shap": 1.189878225326538,
+  "mean_abs_shap_frauds": 1.0453011989593506
+ },
+ {
+  "feature": "V12",
+  "mean_abs_shap": 0.6036050319671631,
+  "mean_abs_shap_frauds": 0.601191520690918
+ },
+ {
+  "feature": "V10",
+  "mean_abs_shap": 0.43014028668403625,
+  "mean_abs_shap_frauds": 0.8292796015739441
+ },
+ {
+  "feature": "V8",
+  "mean_abs_shap": 0.35219627618789673,
+  "mean_abs_shap_frauds": 0.3290655314922333
+ },
+ {
+  "feature": "V22",
+  "mean_abs_shap": 0.34767937660217285,
+  "mean_abs_shap_frauds": 0.37727218866348267
+ },
+ {
+  "feature": "V19",
+  "mean_abs_shap": 0.3325566351413727,
+  "mean_abs_shap_frauds": 0.2080005705356598
+ },
+ {
+  "feature": "V11",
+  "mean_abs_shap": 0.29011109471321106,
+  "mean_abs_shap_frauds": 0.28098466992378235
+ },
+ {
+  "feature": "V1",
+  "mean_abs_shap": 0.24831964075565338,
+  "mean_abs_shap_frauds": 0.10738089680671692
+ },
+ {
+  "feature": "Amount",
+  "mean_abs_shap": 0.23278777301311493,
+  "mean_abs_shap_frauds": 0.26701709628105164
+ },
+ {
+  "feature": "V25",
+  "mean_abs_shap": 0.20395676791667938,
+  "mean_abs_shap_frauds": 0.16235055029392242
+ },
+ {
+  "feature": "V24",
+  "mean_abs_shap": 0.195427805185318,
+  "mean_abs_shap_frauds": 0.1990126669406891
+ },
+ {
+  "feature": "V21",
+  "mean_abs_shap": 0.1832030862569809,
+  "mean_abs_shap_frauds": 0.15341688692569733
+ },
+ {
+  "feature": "V5",
+  "mean_abs_shap": 0.16920991241931915,
+  "mean_abs_shap_frauds": 0.15208248794078827
+ },
+ {
+  "feature": "V7",
+  "mean_abs_shap": 0.16543494164943695,
+  "mean_abs_shap_frauds": 0.1764402538537979
+ },
+ {
+  "feature": "V20",
+  "mean_abs_shap": 0.1570679247379303,
+  "mean_abs_shap_frauds": 0.12004897743463516
+ },
+ {
+  "feature": "V9",
+  "mean_abs_shap": 0.15539595484733582,
+  "mean_abs_shap_frauds": 0.07406351715326309
+ },
+ {
+  "feature": "V18",
+  "mean_abs_shap": 0.1469261199235916,
+  "mean_abs_shap_frauds": 0.09229046106338501
+ },
+ {
+  "feature": "V13",
+  "mean_abs_shap": 0.13221831619739532,
+  "mean_abs_shap_frauds": 0.10280773043632507
+ },
+ {
+  "feature": "V17",
+  "mean_abs_shap": 0.13038454949855804,
+  "mean_abs_shap_frauds": 1.0523020029067993
+ },
+ {
+  "feature": "V3",
+  "mean_abs_shap": 0.12778376042842865,
+  "mean_abs_shap_frauds": 0.09611722081899643
+ },
+ {
+  "feature": "V6",
+  "mean_abs_shap": 0.11627598106861115,
+  "mean_abs_shap_frauds": 0.06210712715983391
+ },
+ {
+  "feature": "V28",
+  "mean_abs_shap": 0.10994749516248703,
+  "mean_abs_shap_frauds": 0.17176955938339233
+ },
+ {
+  "feature": "V26",
+  "mean_abs_shap": 0.1091679185628891,
+  "mean_abs_shap_frauds": 0.125348299741745
+ },
+ {
+  "feature": "V2",
+  "mean_abs_shap": 0.10785340517759323,
+  "mean_abs_shap_frauds": 0.12168224900960922
+ },
+ {
+  "feature": "V16",
+  "mean_abs_shap": 0.10681197792291641,
+  "mean_abs_shap_frauds": 0.2561942934989929
+ },
+ {
+  "feature": "V23",
+  "mean_abs_shap": 0.1060650646686554,
+  "mean_abs_shap_frauds": 0.09233245253562927
+ },
+ {
+  "feature": "V15",
+  "mean_abs_shap": 0.10539188235998154,
+  "mean_abs_shap_frauds": 0.1451360136270523
+ },
+ {
+  "feature": "V27",
+  "mean_abs_shap": 0.10277463495731354,
+  "mean_abs_shap_frauds": 0.05607479438185692
+ }
+]

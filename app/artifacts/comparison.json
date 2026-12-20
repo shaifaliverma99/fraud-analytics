@@ -1,0 +1,47 @@
+{
+ "rows": [
+  {
+   "model": "Isolation Forest",
+   "pr_auc": 0.03481959226963012,
+   "roc_auc": 0.9376518889515346,
+   "recall_at_0p5pct": 0.18434782608695652
+  },
+  {
+   "model": "Logistic regression",
+   "pr_auc": 0.7337199054073255,
+   "roc_auc": 0.9753750464943386,
+   "recall_at_0p5pct": 0.8434782608695652
+  },
+  {
+   "model": "XGBoost (deployed)",
+   "pr_auc": 0.7934985147761269,
+   "roc_auc": 0.9786162814592098,
+   "recall_at_0p5pct": 0.8365217391304348
+  },
+  {
+   "model": "random forest",
+   "pr_auc": 0.8087,
+   "roc_auc": 0.9546,
+   "recall_at_0p5pct": 0.8487
+  },
+  {
+   "model": "hist grad. boosting",
+   "pr_auc": 0.7634,
+   "roc_auc": 0.9674,
+   "recall_at_0p5pct": 0.8104
+  },
+  {
+   "model": "xgboost + undersampling",
+   "pr_auc": 0.7772,
+   "roc_auc": 0.9791,
+   "recall_at_0p5pct": 0.8365
+  },
+  {
+   "model": "logreg + undersampling",
+   "pr_auc": 0.6,
+   "roc_auc": 0.9777,
+   "recall_at_0p5pct": 0.8435
+  }
+ ],
+ "note": "Test window 36-48 h; XGBoost, Isolation Forest, and the extra baselines are 5-seed means (see paper, Tables I and III)."
+}

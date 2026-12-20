@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Card Fraud Monitor</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<aside class="side" id="side">
+  <div class="brand"><span class="logo">◈</span><div><b>Card Fraud Monitor</b><small>Research demonstration</small></div></div>
+  <nav id="nav">
+    <a href="#overview" data-p="overview"><i>▦</i>Overview</a>
+    <a href="#monitoring" data-p="monitoring"><i>☰</i>Transaction monitoring</a>
+    <a href="#analytics" data-p="analytics"><i>◔</i>Fraud analytics</a>
+    <a href="#live" data-p="live"><i>⚡</i>Live detection</a>
+    <a href="#bulk" data-p="bulk"><i>⇪</i>Bulk analysis</a>
+    <a href="#performance" data-p="performance"><i>✓</i>Model performance</a>
+    <a href="#explain" data-p="explain"><i>◎</i>Explainable AI</a>
+  </nav>
+  <div class="side-foot"><a href="/docs" target="_blank" rel="noopener">API documentation ↗</a></div>
+</aside>
+<main class="main">
+  <header class="top">
+    <button id="menu" class="icon" aria-label="Toggle navigation">☰</button>
+    <h1 id="title">Overview</h1>
+    <div class="top-right">
+      <label class="sel">Data source
+        <select id="source">
+          <option value="all">All stored predictions</option>
+          <option value="ulb_replay">Historical replay (ULB 36–48 h, labelled)</option>
+          <option value="upload">Uploaded files</option>
+          <option value="live">Live form submissions</option>
+        </select>
+      </label>
+      <button id="theme" class="icon" aria-label="Toggle dark mode">◐</button>
+    </div>
+  </header>
+  <div class="banner">Fraud <b>risk assessment</b> from a research model trained on 48 h of public, anonymised data. It is not a financial decision. Historical replay is past data with known labels, not live traffic.</div>
+  <div id="view" class="view" aria-live="polite"></div>
+</main>
+<div id="toasts" class="toasts" role="status"></div>
+<dialog id="modal"><div class="modal-body"><button class="icon close" id="mclose" aria-label="Close">✕</button><div id="mbody"></div></div></dialog>
+<script src="/static/vendor/chart.umd.min.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

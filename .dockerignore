@@ -1,0 +1,15 @@
+.git
+.venv-app
+data
+paper
+results
+reports
+scripts
+src
+docs
+tests
+dashboard
+**/__pycache__
+.env
+*.md
+deliverables
