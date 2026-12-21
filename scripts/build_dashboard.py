@@ -65,7 +65,7 @@ table{{border-collapse:collapse;width:100%;font-size:.85rem}}th,td{{padding:4px 
 <p class=cav>Above cost ~50 the validation-tuned threshold collapses to a few alerts (44 validation frauds): threshold instability, not model quality. Total test fraud amount: 16,413.</p></section>
 <section><h2>3. Evasion: fraudster scales down Amount (recall @0.5% alerts)</h2>{lines(ev, [f"x{f}" for f in fx], "recall", 0.7, 0.9)}
 <p class=cav>No evasion effect: detection relies on V1..V28, not Amount. A weak single-feature attack; adversarial-training gains are within noise.</p></section>
-<section><h2>4. Drift vs training window, per 6 h block</h2>{dr}{dp}{table(D[["hours","n","frauds","max_psi","worst_feat","n_psi_gt_0p25","pr_auc","recall_0p5","in_training"]], 2)}
+<section><h2>4. Drift vs training window, per 6 h block</h2>{dr}{dp}{table(D[["hours","n","frauds","max_psi","worst_feat","n_psi_gt_0p25","pr_auc","recall_0p5","split","pr_auc_oos"]], 2)}
 <p class=cav>Blocks before 28 h are in-sample (PR-AUC ~1). Two daily cycles only: time-of-day effects cannot be separated from drift. Per-block PR-AUC rests on 27-63 frauds.</p></section>
 <section><h2>5. Precision, F1 and confusion matrix (test)</h2>{table(CM, 3)}
 <p class=cav>Accuracy is 0.996-1.000 in every row; predicting "no fraud" gives 0.9988, so it is uninformative. The two operating points trade precision for recall. F1 differences rest on 115 test frauds.</p></section>

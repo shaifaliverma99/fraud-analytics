@@ -28,6 +28,21 @@ for b, g in df.groupby("block"):
     p = np.mean([m.predict_proba(g[FEATS])[:, 1] for m in Ms], 0)
     pr.append(average_precision_score(g.Class, p) if g.Class.sum() else np.nan)
     k = max(1, int(.005 * len(g))); rc.append(g.Class.values[np.argsort(-p)[:k]].sum() / max(1, g.Class.sum()))
-D["pr_auc"], D["recall_0p5"] = pr, rc; D["in_training"] = D.block < 28 // 6 + (1 if False else 0)
-D["in_training"] = (D.block * 6 + 6) <= 28
+D["pr_auc"], D["recall_0p5"] = pr, rc   # recall_0p5 = recall within the top-0.5% score budget of that block (NOT a 0.5 probability cut-off)
+# Split membership of each block (training ends at 28 h, validation 28-36 h, test from 36 h). Block 4 (24-30 h) STRADDLES the boundary:
+# its hours 24-28 were used for training, so its all-rows PR-AUC is partly in-sample. pr_auc_oos uses only rows from 28 h on.
+def split_of(b):
+    lo, hi = 6 * b, 6 * b + 6
+    if hi <= 28: return "train"
+    if lo < 28: return "train+validation (straddles 28 h)"
+    return "validation" if hi <= 36 else "test"
+D["split"] = [split_of(b) for b in D.block]
+oos_pr, oos_fr = [], []
+for (b, g), pb in zip(df.groupby("block"), range(len(D))):
+    g = g[g.Time / 3600 >= 28]
+    oos_fr.append(int(g.Class.sum()))
+    oos_pr.append(average_precision_score(g.Class, np.mean([m.predict_proba(g[FEATS])[:, 1] for m in Ms], 0)) if g.Class.sum() else np.nan)  # empty/fraud-free -> NaN
+D["frauds_oos"], D["pr_auc_oos"] = oos_fr, oos_pr           # rows at >= 28 h only; blocks fully inside training have 0 rows -> NaN
+D.loc[D.frauds_oos == 0, "pr_auc_oos"] = np.nan
+D["psi_reference"] = "training window (<28 h), including for blocks inside it"
 print(D.round(3).to_string(index=False)); D.to_csv("results/drift.csv", index=False)

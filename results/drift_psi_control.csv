@@ -1,0 +1,6 @@
+comparison,max_psi_median,max_psi_max
+training random half vs other half (20 draws),0.001,0.001
+block 0 (0-6 h) vs rest of training,1.677,1.677
+block 1 (6-12 h) vs rest of training,0.041,0.041
+block 2 (12-18 h) vs rest of training,0.363,0.363
+block 3 (18-24 h) vs rest of training,0.468,0.468
