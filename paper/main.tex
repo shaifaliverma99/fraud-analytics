@@ -238,7 +238,7 @@ Evaluation & daily batches, delayed labels & single 48 h time split \\
 \end{table}
 
 \subsection{Cost sensitivity and threshold instability (RQ2)}
-Fig.~\ref{fig:cost} plots test net savings against the assumed review cost, with the threshold re-tuned on validation at each cost. Up to $c=25$, both models keep about 9,000--12,000 of the 16,413 total test fraud amount, and they are close to interchangeable. At $c=50$ the chosen threshold gives 54 alerts for logistic regression and about 10 for XGBoost. At $c\ge100$ it gives only one to four alerts, and logistic regression turns negative (net $-397$ at $c=100$). With only 44 validation frauds, the net-savings curve is too noisy to locate the best threshold at high cost. That is threshold instability, not a gap in model quality.
+Fig.~\ref{fig:cost} plots test net savings against the assumed review cost, with the threshold re-tuned on validation at each cost. Up to $c=25$, both models keep about 9,000--12,000 of the 16,413 total test fraud amount, and they are close to interchangeable. At $c=50$ the chosen threshold gives 54 alerts for logistic regression and about 10 for XGBoost. At $c\ge100$ it gives only one to four alerts, and logistic regression turns negative (net $-397$ at $c=100$). With only 44 validation frauds, the net-savings curve is too noisy to locate the best threshold at high cost. That is threshold instability, not a gap in model quality. Table~\ref{tab:costci} adds 95\% intervals from a block bootstrap over the 12 hourly test blocks. For $c\le50$ the paired XGBoost-minus-logistic-regression interval includes zero, and each model's own interval is wide (at $c=10$, about 5{,}500 to 15{,}000), so the two are indistinguishable on savings. At $c=100$ and $c=250$ the paired interval excludes zero in XGBoost's favour (+792 and +1{,}242). This comes mostly from logistic regression's few losing alerts, and XGBoost's own savings there are small (395, and 245 with an interval reaching below zero). The intervals do not include the variation of the validation-tuned threshold, so they understate the uncertainty.
 
 \begin{figure}[t]
 \centering
@@ -246,6 +246,25 @@ Fig.~\ref{fig:cost} plots test net savings against the assumed review cost, with
 \caption{Net savings on the test window versus the assumed review cost; thresholds re-tuned on validation for each cost.}
 \label{fig:cost}
 \end{figure}
+
+\begin{table*}[t]
+\caption{Test net savings with 95\% block-bootstrap intervals (12 hourly test blocks, 1{,}000 draws). The validation-tuned thresholds are fixed, so the intervals reflect test-window sampling only. XGBoost is the mean over 5 seeds.}
+\label{tab:costci}
+\centering\footnotesize\setlength{\tabcolsep}{6pt}
+\begin{tabular}{rccc}
+\toprule
+Review cost $c$ & Logistic regression & XGBoost & XGBoost $-$ logistic regression (paired) \\
+\midrule
+1 & 11,958 (6,444 to 17,772) & 11,796 (6,959 to 16,742) & $-$162 ($-$2,600 to 1,358) \\
+5 & 11,041 (6,335 to 15,864) & 11,192 (6,465 to 16,023) & 151 ($-$832 to 1,198) \\
+10 & 10,247 (5,451 to 15,005) & 10,275 (5,742 to 15,096) & 28 ($-$1,569 to 1,267) \\
+25 & 9,017 (4,324 to 13,784) & 8,925 (4,472 to 13,651) & $-$92 ($-$1,618 to 1,122) \\
+50 & 1,210 ($-$1,533 to 4,346) & 1,466 (408 to 2,614) & 255 ($-$2,003 to 2,174) \\
+100 & $-$397 ($-$1,188 to 0) & 395 (0 to 1,081) & 792 (100 to 1,708) \\
+250 & $-$997 ($-$2,988 to 0) & 245 ($-$55 to 771) & 1,242 (19 to 3,007) \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 The rolling-window test (Table~\ref{tab:roll}) repeats this on four folds, with 44--94 validation frauds and 44--93 test frauds. Neighbouring test windows overlap, so the folds are not independent. At a review cost of 10, logistic regression raises 55--73 alerts across folds, while XGBoost raises 71 to 515. At $c=25$ the XGBoost alert count runs from 21 to 74. At $c\ge50$ the tuned threshold can give no alerts at all (both models at $c=100$, and logistic regression also at $c=50$). Against an oracle threshold tuned on the test window, the mean shortfall at $c=10$ is 230 for logistic regression and 650 for XGBoost, and it grows at $c\ge50$. A fixed 0.5\% budget does not solve this. It ignores cost, so it fixes the workload at about 190 to 330 alerts per window and loses money at high cost (mean net $-7{,}400$ at $c=50$, against $+470$ to $+1{,}770$ for the tuned threshold). The tuned threshold beat the budget in every fold at $c\ge25$, but at $c=1$ the budget won in most XGBoost runs. The threshold must follow the review cost, and with so few validation frauds it does so poorly.
 
