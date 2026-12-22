@@ -358,7 +358,7 @@ No delay (upper bound) & 0.453 & 0.787 \\
 \end{tabular}
 \end{table}
 
-\textbf{Evasion.} Making fraud amounts smaller does not lower recall at the 0.5\% budget (Table~\ref{tab:ev}). The model relies on $V_1$--$V_{28}$, and a model without \texttt{Amount} does equally well. Adversarial training seems to help at $f=0.02$ (0.864 against 0.835), but the difference is within noise. This is a weak attack on one feature, and it does not show that the model is robust.
+\textbf{Evasion.} Making fraud amounts smaller does not lower recall at the 0.5\% budget (Table~\ref{tab:ev}). The model relies on $V_1$--$V_{28}$, and a model without \texttt{Amount} does equally well. Adversarial training seems to help at $f=0.02$ (0.864 against 0.835). The gap is about three of the 115 test frauds, which is no larger than the sampling noise of a recall estimate at this size (a binomial standard deviation of about 0.03). The seed-to-seed spread is smaller (about 0.01), but we ran no paired test, so we do not claim a gain. This is a weak attack on one feature, and it does not show that the model is robust.
 
 \begin{table}[t]
 \caption{Recall at the 0.5\% alert budget when fraud amounts are scaled by $f$ (5-seed mean).}
