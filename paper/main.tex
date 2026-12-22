@@ -84,7 +84,7 @@ We split transactions by time: training before 28 h (153,944 rows, 333 frauds), 
 \end{figure}
 
 \subsection{Models}
-The model inputs are $V_1$--$V_{28}$ and \texttt{Amount}; \texttt{Time} is used only to define the windows and is never a feature. We use three models. Logistic regression has standardised inputs and balanced class weights. It is deterministic, so we run it once. XGBoost \cite{chen2016xgboost} has 300 trees, depth 4, learning rate 0.05, a subsample and column sample of 0.8, and a positive-class weight of 20. We run it with 5 seeds. Isolation Forest \cite{liu2008isolation} (200 trees, 5 seeds) is the unsupervised baseline.
+The model inputs are $V_1$--$V_{28}$ and \texttt{Amount}; \texttt{Time} is used only to define the windows and is never a feature. We use three models. Logistic regression has standardised inputs and balanced class weights. It is deterministic, so we run it once. XGBoost \cite{chen2016xgboost} has 300 trees, depth 4, learning rate 0.05, a subsample and column sample of 0.8, and a positive-class weight of 20. We run it with 5 seeds. Isolation Forest \cite{liu2008isolation} (200 trees, 5 seeds) is the unsupervised baseline. Seed convention: unless a caption says otherwise, an XGBoost result is the mean of per-seed results, with each seed having its own validation-tuned threshold and calibrator. Where we instead average the seeds' scores into one ensemble score vector, we say so. The cost-scaled and rolling-threshold analyses use 3 seeds, and the other analyses use 5.
 
 \subsection{Metrics}
 We report PR-AUC (average precision) with a 95\% bootstrap interval from 500 resamples. We also report ROC-AUC, recall at a fixed alert budget (the top 0.5\% of transactions), amount-weighted recall, and precision at the top $k$ alerts. Net savings is
@@ -219,7 +219,7 @@ XGBoost & top 0.5\% & 96 & 367 & 19 & 0.21 & 0.84 & 0.33 \\
 Table~\ref{tab:bp} sets our numbers beside Table~III of \cite{dalpozzolo2018realistic}. Read it as a rough guide only. The base paper averages $P_k$ with $k=100$ over daily investigator batches, on a private stream of more than 75 million transactions. It also reports card-level precision (CP$_k$), which needs card identifiers that public data lack. So we compute no daily averages and no CP$_k$. Our $P_k$ comes from one trained model scored over the whole 48-hour test window (92,576 transactions, 115 frauds), and at $k=200$ its ceiling is 0.575. We do not say which method is better. Our higher ROC-AUC (0.979 against 0.94) comes from different data, not from a stronger method. Both studies agree that precision-based metrics are the useful ones.
 
 \begin{table}[t]
-\caption{Indicative comparison with the base paper \cite{dalpozzolo2018realistic} (its Table~III; best method AW, mean over daily batches, label delay $\delta{=}7$ days, 15 days of training transactions; datasets 2014--2015 / 2013). Not a like-for-like benchmark.}
+\caption{Indicative comparison with the base paper \cite{dalpozzolo2018realistic} (its Table~III; best method AW, mean over daily batches, label delay $\delta{=}7$ days, 15 days of training transactions; datasets 2014--2015 / 2013). Our column is XGBoost, 5-seed mean. Not a like-for-like benchmark.}
 \label{tab:bp}
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{lcc}
@@ -243,12 +243,12 @@ Fig.~\ref{fig:cost} plots test net savings against the assumed review cost, with
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/cost_sensitivity.pdf}
-\caption{Net savings on the test window versus the assumed review cost; thresholds re-tuned on validation for each cost.}
+\caption{Net savings on the test window versus the assumed review cost; thresholds re-tuned on validation for each cost (logistic regression: one fit; XGBoost: mean of 5 seeds).}
 \label{fig:cost}
 \end{figure}
 
 \begin{table*}[t]
-\caption{Test net savings with 95\% block-bootstrap intervals (12 hourly test blocks, 1{,}000 draws). The validation-tuned thresholds are fixed, so the intervals reflect test-window sampling only. XGBoost is the mean over 5 seeds.}
+\caption{Test net savings with 95\% block-bootstrap intervals (12 hourly test blocks, 1{,}000 draws). The validation-tuned thresholds are fixed, so the intervals reflect test-window sampling only. XGBoost is the mean of 5 per-seed results. Table~\ref{tab:ev2} uses 3 seeds, so its XGBoost tuned values differ (at $c=50$: 16.6\% of the 13{,}963 ceiling, or 2{,}318, against 1{,}466 here).}
 \label{tab:costci}
 \centering\footnotesize\setlength{\tabcolsep}{6pt}
 \begin{tabular}{rccc}
@@ -269,7 +269,7 @@ Review cost $c$ & Logistic regression & XGBoost & XGBoost $-$ logistic regressio
 The rolling-window test (Table~\ref{tab:roll}) repeats this on four folds, with 44--94 validation frauds and 44--93 test frauds. Neighbouring test windows overlap, so the folds are not independent. At a review cost of 10, logistic regression raises 55--73 alerts across folds, while XGBoost raises 71 to 515. At $c=25$ the XGBoost alert count runs from 21 to 74. At $c\ge50$ the tuned threshold can give no alerts at all (both models at $c=100$, and logistic regression also at $c=50$). Against an oracle threshold tuned on the test window, the mean shortfall at $c=10$ is 230 for logistic regression and 650 for XGBoost, and it grows at $c\ge50$. A fixed 0.5\% budget does not solve this. It ignores cost, so it fixes the workload at about 190 to 330 alerts per window and loses money at high cost (mean net $-7{,}400$ at $c=50$, against $+470$ to $+1{,}770$ for the tuned threshold). The tuned threshold beat the budget in every fold at $c\ge25$, but at $c=1$ the budget won in most XGBoost runs. The threshold must follow the review cost, and with so few validation frauds it does so poorly.
 
 \begin{table}[t]
-\caption{Rolling-window threshold test: mean net savings over four folds (XGBoost: also three seeds). Oracle: threshold tuned on the test window. Budget: fixed top 0.5\%. Alerts: range across folds.}
+\caption{Rolling-window threshold test: mean net savings over four folds (XGBoost: mean of 3 seeds, each tuned separately). Oracle: threshold tuned on the test window. Budget: fixed top 0.5\%. Alerts: range across folds.}
 \label{tab:roll}
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{llcrrr}
@@ -284,10 +284,10 @@ XGBoost & 50 & 11--55 & 1,771 & 3,287 & $-$7,404 \\
 \end{tabular}
 \end{table}
 
-\textbf{Why the threshold collapses (exploratory).} One explanation is that most frauds are simply too small to review. The data only partly support it. A fraud is worth an alert only if its amount exceeds $c$, so the best any detector can do at cost $c$ is the ceiling $\sum\max(A-c,0)$ over test frauds. At $c=50$ only 34\% of the 115 test frauds exceed the cost, but they hold 85\% of the fraud amount (ceiling 13,963 of 16,413), and at $c=100$ 29\% of frauds still hold 74\%. The validation-tuned XGBoost threshold recovers 16.6\% of the ceiling at $c=50$ and 4.7\% at $c=100$. So most of the recoverable amount is missed, and the cause is the rule, not a lack of large frauds. A single score threshold ignores the amount, so it cannot pick out the large frauds. An expected-value rule that alerts when the calibrated probability times the amount exceeds $c$ needs no tuned threshold. Table~\ref{tab:ev2} shows that it recovers 69--72\% of the ceiling on the main split at every cost in the table, and that its alert counts vary much less across folds than those of the tuned threshold (for example 38--82 against 71--515 alerts at $c=10$). Over the whole grid ($c=1$ to 250) it recovers 69--79\% of the ceiling on the main split for XGBoost. Logistic regression gains less: 37--77\% on the main split, and a rolling-fold mean of only 14\% at $c=250$, so the benefit depends on the model. Three caveats apply. The rule needs the amount at decision time and calibrated probabilities from 44 validation frauds. The costs are assumed. A 1-hour block bootstrap of the test window (12 blocks, an ensemble of 3 XGBoost seeds, with the threshold and calibrator fixed from validation) gives an expected-value-minus-tuned difference of 3.3 points of the ceiling at $c=10$ (95\% CI 0.4 to 9.2) and of 54 and 65 points at $c=50$ and $c=100$ (CIs 43 to 61 and 51 to 80). Twelve blocks are few, and the intervals do not account for choosing the rule after seeing the threshold results. The test windows were also reused, so we treat the result as a hypothesis to confirm on another dataset.
+\textbf{Why the threshold collapses (exploratory).} One explanation is that most frauds are simply too small to review. The data only partly support it. A fraud is worth an alert only if its amount exceeds $c$, so the best any detector can do at cost $c$ is the ceiling $\sum\max(A-c,0)$ over test frauds. At $c=50$ only 34\% of the 115 test frauds exceed the cost, but they hold 85\% of the fraud amount (ceiling 13,963 of 16,413), and at $c=100$ 29\% of frauds still hold 74\%. The validation-tuned XGBoost threshold recovers 16.6\% of the ceiling at $c=50$ and 4.7\% at $c=100$. So most of the recoverable amount is missed, and the cause is the rule, not a lack of large frauds. A single score threshold ignores the amount, so it cannot pick out the large frauds. An expected-value rule that alerts when the calibrated probability times the amount exceeds $c$ needs no tuned threshold. Table~\ref{tab:ev2} shows that it recovers 69--72\% of the ceiling on the main split at every cost in the table, and that its alert counts vary much less across folds than those of the tuned threshold (for example 38--82 against 71--515 alerts at $c=10$). Over the whole grid ($c=1$ to 250) it recovers 69--79\% of the ceiling on the main split for XGBoost. Logistic regression gains less: 37--77\% on the main split, and a rolling-fold mean of only 14\% at $c=250$, so the benefit depends on the model. Three caveats apply. The rule needs the amount at decision time and calibrated probabilities from 44 validation frauds. The costs are assumed. A 1-hour block bootstrap of the test window (12 blocks, an ensemble of 3 XGBoost seeds, with the threshold and calibrator fixed from validation) gives an expected-value-minus-tuned difference (its point estimates use one ensemble score vector, so they differ slightly from Table~\ref{tab:ev2}) of 3.3 points of the ceiling at $c=10$ (95\% CI 0.4 to 9.2) and of 54 and 65 points at $c=50$ and $c=100$ (CIs 43 to 61 and 51 to 80). Twelve blocks are few, and the intervals do not account for choosing the rule after seeing the threshold results. The test windows were also reused, so we treat the result as a hypothesis to confirm on another dataset.
 
 \begin{table}[t]
-\caption{Net savings as a percentage of the ceiling (XGBoost, mean of 3 seeds). Tuned: validation-tuned score threshold. EV: expected-value rule on Platt-calibrated probabilities. Roll.: mean over the four rolling folds; alert counts are the range over folds and seeds.}
+\caption{Net savings as a percentage of the ceiling (XGBoost, mean of 3 per-seed results). Tuned: validation-tuned score threshold. EV: expected-value rule on Platt-calibrated probabilities. Roll.: mean over the four rolling folds; alert counts are the range over folds and seeds.}
 \label{tab:ev2}
 \centering\scriptsize\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{rcccccc}
@@ -326,7 +326,7 @@ Isotonic (validation) & 0.00040 & 0.00103 & 0.758 \\
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/drift.pdf}
-\caption{Maximum per-feature PSI against the training window (top; dashed line 0.25) and PR-AUC per 6-hour block fully after training (bottom).}
+\caption{Maximum per-feature PSI against the training window (top; dashed line 0.25) and PR-AUC per 6-hour block fully after training (bottom; 3-seed XGBoost ensemble score).}
 \label{fig:drift}
 \end{figure}
 
@@ -335,7 +335,7 @@ Isotonic (validation) & 0.00040 & 0.00103 & 0.758 \\
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/label_delay.pdf}
-\caption{Test PR-AUC versus label delay (fixed 0.5\% alert budget; labels above points are the number of training frauds).}
+\caption{Test PR-AUC versus label delay (fixed 0.5\% alert budget; mean of 5 seeds; labels above points are the number of training frauds).}
 \label{fig:delay}
 \end{figure}
 
