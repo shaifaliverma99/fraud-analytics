@@ -111,7 +111,7 @@ We ran the following analyses; each is described in one or two sentences.
 
 \section{Results}
 \subsection{Model families and split (RQ1)}
-Table~\ref{tab:base} shows the test results. Both supervised models beat Isolation Forest by a wide margin. Its ROC-AUC (0.938) looks fine, but its PR-AUC is only 0.035. The separate bootstrap intervals for XGBoost and logistic regression overlap a lot. Because both models score the same transactions, a paired bootstrap is a sharper test (Table~\ref{tab:pb}). It gives a PR-AUC difference of 0.055 (95\% CI 0.004 to 0.115). So XGBoost's edge is detectable but small, and the low end of the interval is near zero. The XGBoost row of Table~\ref{tab:base} is a 5-seed mean (PR-AUC 0.793), while the paired test uses seed 0 (0.789). For ROC-AUC and for recall at the 0.5\% budget, the interval includes zero. The bootstrap treats transactions as independent and ignores dependence over time, and it uses a single XGBoost seed. It probably understates the real uncertainty. Two checks (Table~\ref{tab:rev}) ease this worry. With five XGBoost seeds averaged, the PR-AUC difference is 0.062, with a 95\% interval of 0.009 to 0.121 when transactions are resampled one by one and 0.003 to 0.127 when whole 1-hour blocks are resampled. The low end stays close to zero. For recall at the 0.5\% budget the two models score 0.837 and 0.844. That means no detectable XGBoost advantage, but it is not proof that the two are equal. The random-split control scores higher (0.849), but that gap is also within the interval width. We read it as a hint of optimism, not as a proven effect.
+Table~\ref{tab:base} shows the test results. Both supervised models beat Isolation Forest by a wide margin. Its ROC-AUC (0.938) looks fine, but its PR-AUC is only 0.035. The separate bootstrap intervals for XGBoost and logistic regression overlap a lot. Because both models score the same transactions, a paired bootstrap is a sharper test (Table~\ref{tab:pb}). It gives a PR-AUC difference of 0.055 (95\% CI 0.004 to 0.115). So XGBoost's edge is detectable but small, and the low end of the interval is near zero. The XGBoost row of Table~\ref{tab:base} is a 5-seed mean (PR-AUC 0.793), while the paired test uses seed 0 (0.789). For ROC-AUC and for recall at the 0.5\% budget, the interval includes zero. The bootstrap treats transactions as independent and ignores dependence over time, and it uses a single XGBoost seed. It probably understates the real uncertainty. Two checks (Table~\ref{tab:rev}) ease this worry. With five XGBoost seeds averaged, the PR-AUC difference is 0.062, with a 95\% interval of 0.009 to 0.121 when transactions are resampled one by one and 0.003 to 0.127 when whole 1-hour blocks are resampled. The low end stays close to zero. For recall at the 0.5\% budget the two models score 0.837 and 0.843. That means no detectable XGBoost advantage, but it is not proof that the two are equal. The random-split control scores higher (0.849), but that gap is also within the interval width. We read it as a hint of optimism, not as a proven effect.
 
 \begin{table}[t]
 \caption{Test-period results (115 frauds). XGBoost and Isolation Forest: 5-seed mean. CI: 95\% bootstrap, seed 0.}
@@ -121,7 +121,7 @@ Table~\ref{tab:base} shows the test results. Both supervised models beat Isolati
 \toprule
 Model & PR-AUC [CI] & ROC-AUC & Rec.@0.5\% \\
 \midrule
-Logistic reg. & 0.734 [0.64, 0.82] & 0.975 & 0.844 \\
+Logistic reg. & 0.734 [0.64, 0.82] & 0.975 & 0.843 \\
 XGBoost & 0.793 [0.71, 0.86]$^{\ast}$ & 0.979 & 0.837 \\
 Isolation Forest & 0.035 [0.03, 0.05] & 0.938 & 0.184 \\
 XGBoost, random split & 0.849 & 0.984 & 0.880 \\
@@ -140,7 +140,7 @@ Metric & XGBoost & LogReg & Difference & 95\% CI \\
 \midrule
 PR-AUC & 0.789 & 0.734 & 0.055 & [0.004, 0.115] \\
 ROC-AUC & 0.978 & 0.975 & 0.003 & [$-$0.007, 0.014] \\
-Recall@0.5\% & 0.826 & 0.844 & $-$0.017 & [$-$0.047, 0.000] \\
+Recall@0.5\% & 0.826 & 0.843 & $-$0.017 & [$-$0.047, 0.000] \\
 \bottomrule
 \end{tabular}
 \end{table}
